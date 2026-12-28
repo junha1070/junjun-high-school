@@ -1,0 +1,23 @@
+# 게임 파일만 올린다: 아래 목록에 없는 것은 모두 제외 (참고 사진, 원본 그림, 이전버전, 테스트 등)
+/*
+!/.gitignore
+!/.nojekyll
+!/README.md
+!/index.html
+!/build.ps1
+!/src/
+!/lib/
+!/server/
+!/소리/
+!/멀티플레이 시작.bat
+!/멀티플레이 시작 (같은 와이파이).bat
+!/놀이 안내.md
+!/멀티플레이 안내.md
+!/스토리.md
+!/캐릭터.md
+!/캐릭터 정보.md
+!/배경.md
+!/아이템.md
+*.pdb
+server/**/bin/
+server/**/obj/
