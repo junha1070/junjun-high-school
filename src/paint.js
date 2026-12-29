@@ -9,7 +9,7 @@ const PAINT = (() => {
   // ── 저장 ──
   let db; const open = () => db = db || new Promise((ok, no) => { const r = indexedDB.open('junjun', 1); r.onupgradeneeded = () => r.result.createObjectStore('art'); r.onsuccess = () => ok(r.result); r.onerror = () => { db = null; no(r.error); }; }), tx = async (m, f) => { const d = await open(); return new Promise((ok, no) => { const t = d.transaction('art', m), q = f(t.objectStore('art')); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); }); }, key = i => SAVE.suffix + '|' + i;
   let loaded = null; const load = () => loaded = loaded || Promise.all(ART_X.map((_, i) => tx('readonly', s => s.get(key(i))).then(v => { if (v && IMG.test(v.img)) mine[i] = v; }))).catch(() => { loaded = null; });
-  let warned = 0; async function save(i, v) { mine[i] = v; try { await tx('readwrite', s => s.put(v, key(i))); return true; } catch (e) { if (!warned++) NET.toast('이 브라우저에는 그림을 저장할 수 없어요. 창을 닫으면 그림이 사라져요.', [], 9000); return false; } }
+  let warned = 0; async function save(i, v, quiet) { mine[i] = v; try { await tx('readwrite', s => s.put(v, key(i))); if (!quiet) pack(v).then(img => img && CLOUD.art(i, { ...v, img })).catch(() => { }); return true; } catch (e) { if (!warned++) NET.toast('이 브라우저에는 그림을 저장할 수 없어요. 창을 닫으면 그림이 사라져요.', [], 9000); return false; } }
   // ── 벽에 걸린 그림판 ──
   let walls = null; const image = src => new Promise((ok, no) => { const m = new Image(); m.onload = () => ok(m); m.onerror = no; m.src = src; }), OW = 1.56, OH = OW * 866 / 1006, IW = OW * 819 / 1006, IH = OH * 670 / 866;
   function frameGeo() { const g = new THREE.PlaneGeometry(OW, OH), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, lerp(65 / 1136, 1069 / 1136, uv.getX(i)), 1 - lerp(897 / 936, 33 / 936, uv.getY(i))); return white(g); }
@@ -71,6 +71,7 @@ const PAINT = (() => {
   }
   // 파일로 하던 그림을 서버 화면으로 옮긴다
   async function carry() { await load(); const o = []; let n = 0; for (let i = 0; i < 8; i++) if (mine[i]) { const img = await pack(mine[i]).catch(() => ''); if (img && (n += img.length) < 1300000) o.push({ s: i, img, t: mine[i].t, a: mine[i].a }); } return o; }
-  async function take(L) { if (!Array.isArray(L)) return; await load(); for (const v of L.slice(0, 8)) if (v && Number.isInteger(v.s) && v.s >= 0 && v.s < 8 && !mine[v.s] && typeof v.img === 'string' && v.img.length <= ART_MAX + 100 && IMG.test(v.img)) await save(v.s, { img: v.img, t: String(v.t || '').slice(0, 20), a: String(v.a || '').slice(0, 10), at: Date.now() }); if (walls) walls.own.forEach((s, i) => mine[i] && show(s, mine[i])); }
-  return { hang: hangAll, zone, on, share, gone, edit, view, carry, take, mine, others, Brush };
+  async function copy(suf) { await load(); for (let i = 0; i < 8; i++) if (mine[i]) await tx('readwrite', s => s.put(mine[i], suf + '|' + i)); } // 혼자 하던 그림을 계정의 칸으로 베낀다
+  async function take(L) { if (!Array.isArray(L)) return; await load(); for (const v of L.slice(0, 8)) if (v && Number.isInteger(v.s) && v.s >= 0 && v.s < 8 && !mine[v.s] && typeof v.img === 'string' && v.img.length <= ART_MAX + 100 && IMG.test(v.img)) await save(v.s, { img: v.img, t: String(v.t || '').slice(0, 20), a: String(v.a || '').slice(0, 10), at: Date.now() }, 1); if (walls) walls.own.forEach((s, i) => mine[i] && show(s, mine[i])); }
+  return { hang: hangAll, zone, on, share, gone, edit, view, carry, copy, take, mine, others, Brush };
 })();

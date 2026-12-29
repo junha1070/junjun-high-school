@@ -14,7 +14,7 @@ Object.assign(PEOPLE, {
   reporter: { name: '기자', senior: 1, event: 1, info: '' }, police: { name: '경찰', senior: 1, event: 1, info: '' }, junsoon: { name: '김준순', senior: 1, event: 1, info: '' }, // 사건 때만 나온다
 });
 // 동스청의 한국어 실력: 친밀도 40 · 60 · 80에서 한 단계씩 는다. 40 아래에서는 중국어만 하고, 뜻은 알려 주지 않는다
-const DONG = (...l) => { const v = ST.npc.dongs ? ST.npc.dongs.친밀도 : 0; return l[v < 40 ? 0 : v < 60 ? 1 : v < 80 ? 2 : 3]; };
+const DONG = (...l) => { const v = !ST.npc.dongs ? 0 : ST.npc.dongs.연애 || ST.tale && ST.tale.ex && ST.tale.ex.dongs ? 100 : ST.npc.dongs.친밀도; /* 사귀었던 사이면 배운 한국말을 잊지 않는다 */ return l[v < 40 ? 0 : v < 60 ? 1 : v < 80 ? 2 : 3]; };
 
 Object.assign(TALK, {
   junha: {

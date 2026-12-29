@@ -29,8 +29,9 @@ const NEED = (() => {
   async function faint() {
     busy = true; const n = N(); n.땡 = 0; n.당근 = RULE.every; save(); try {
       WORK.close(); NET.close(); getOff(true); AU.sfx('beat'); await UI.say(ST.nick, '당근… 당근이… 눈앞이 캄캄해진다…'); await go('main', 'nurse'); if (calf && G.agents.includes(calf)) AU.sfx('moo'); await UI.say('보건 선생님', '정신이 드니? 당근을 못 먹어서 쓰러졌더구나. 이제 괜찮아.');
-      const pay = Math.min(ST.money, RULE.fee), rest = RULE.fee - pay; if (pay) WALLET.add(-pay); n.빚 = Math.min(RULE.debtMax, n.빚 + rest); save();
-      await UI.say('보건 선생님', !rest ? `보건실 이용비는 ${won(RULE.fee)}이야. 앞으로는 당근을 꼭 챙겨 다니렴.` : pay ? `이용비는 ${won(RULE.fee)}인데, ${won(pay)}만 받을게. 나머지는 외상으로 적어 둘 테니 돈을 벌면 갚으렴.` : `이용비 ${won(RULE.fee)}은 외상으로 적어 둘게. 돈을 벌면 갚으렴.`);
+      const free = !ST.flags.보건; ST.flags.보건 = 1; if (free) { save(); await UI.say('보건 선생님', `처음이니까 이용비는 받지 않을게. 다음부터는 ${won(RULE.fee)}이야.`); await UI.say('보건 선생님', '10분마다 당근이 당기면 5분 안에 하나 먹으렴. 텃밭에 씨앗을 심고 물을 주면 2분 만에 자란단다.'); }
+      const pay = free ? 0 : Math.min(ST.money, RULE.fee), rest = free ? 0 : RULE.fee - pay; if (pay) WALLET.add(-pay); n.빚 = Math.min(RULE.debtMax, n.빚 + rest); save();
+      if (!free) await UI.say('보건 선생님', !rest ? `보건실 이용비는 ${won(RULE.fee)}이야. 앞으로는 당근을 꼭 챙겨 다니렴.` : pay ? `이용비는 ${won(RULE.fee)}인데, ${won(pay)}만 받을게. 나머지는 외상으로 적어 둘 테니 돈을 벌면 갚으렴.` : `이용비 ${won(RULE.fee)}은 외상으로 적어 둘게. 돈을 벌면 갚으렴.`);
       if (!has('carrot') && !has('carrotSeed') && ST.money < ITEMS.carrot.buy) { WORK.give('carrotSeed', 2, 1); await UI.say('보건 선생님', '빈손이구나. 이 당근 씨앗 두 개를 가져가. 텃밭에 심고 물을 주면 금방 자란단다.'); }
     } finally { busy = false; save(); hud(true); }
   }
@@ -56,7 +57,7 @@ const NEED = (() => {
 
   // ── 돈 빌리기 (BOND.talk이 부른다). 이야기를 끝내야 하면 true ──
   async function money(n) {
-    const id = n.id, L = LEND[id], s = ST.npc[id], d = N(), say = (t, c) => UI.say(PEOPLE[id].name, t, c), today = ST.day ? ST.day.n : 0; if (!L || !s.말걸기) return false; const owe = d.꾼[id] || 0;
+    const id = n.id, W = LOVE.get(id, 'lend'), L = W ? { ...LEND[id], ask: [W.ask], free: W.give, hi: W.give, md: W.give, lo: W.give, back: W.back, wait: W.wait } : LEND[id], s = ST.npc[id], d = N(), say = (t, c) => UI.say(PEOPLE[id].name, t, c), today = ST.day ? ST.day.n : 0; if (!L || !s.말걸기) return false; const owe = d.꾼[id] || 0;
     if (owe) { if (ST.money < owe) return false; const k = await UI.say('', `${PEOPLE[id].name}에게 빌린 ${won(owe)}을 갚을까요?`, [`${won(owe)} 갚기`, '다음에 갚기']); if (k) { await say(L.wait); return false; } if (WALLET.add(-owe)) { delete d.꾼[id]; save(); STORY.hearts(n); await say(L.back); tell(`${PEOPLE[id].name}에게 ${won(owe)}을 갚았어요.`); } return true; }
     if (ST.money >= BORROW.under || d.탕[id] === today) return false; const k = await UI.say('', `주머니에 ${won(ST.money)}밖에 없다.`, [`${PEOPLE[id].name}에게 돈을 빌려 달라고 한다`, '그냥 이야기한다']); if (k) return false; await UI.say(ST.nick, L.ask[0]);
     const v = s.친밀도; if (v < L.no) { d.탕[id] = today; save(); await say(L.nope); return true; } const amt = BORROW.give.find(g => v >= g[0])[1], free = v >= BORROW.free, ch = v >= 70 ? 0 : v >= 40 ? L.mid : L.low; await say(free ? L.free : v >= 70 ? L.hi : v >= 40 ? L.md : L.lo);
@@ -91,7 +92,7 @@ const NEED = (() => {
     const on = a === player ? riding : !!((a.fl || 0) & 2), h = a.rig; if (!on) { if (a.bike) { a.bike.g.removeFromParent(); a.bike = null; h.body.position.z = 0; J.legL.rotation.z = J.legR.rotation.z = 0; } return; } if (!a.bike) a.bike = makeBike(); const B = a.bike, k = h.cfg && h.cfg.scale || 1; if (B.g.parent !== h.root) { h.root.add(B.g); B.g.scale.setScalar(k); }
     B.ang += a.spd * dt / BIKE.R; B.w += Math.min(a.spd * 1.25, 11) * dt; B.wr.rotation.x = B.wf.rotation.x = B.ang; B.cr.rotation.x = B.w; const [cy, cz] = BIKE.crank, [hy, hz] = BIKE.hip, bob = Math.sin(B.w * 2) * .004 * Math.min(1, a.spd);
     const dm = h.dim; L1 = dm ? dm.l1 : .28; L2 = dm ? dm.l2 : .3; h.body.position.set(0, hy - (dm ? dm.hip : .66) + bob, hz); h.body.rotation.set(0, 0, 0); const lean = .22 + Math.min(.12, a.spd * .008); J.torso.rotation.set(lean, 0, 0); J.head.rotation.x = -lean * .75;
-    for (const [n, s] of [['L', 1], ['R', -1]]) { const y = cy + s * Math.cos(B.w) * BIKE.arm, z = cz + s * Math.sin(B.w) * BIKE.arm; (s > 0 ? B.pl : B.pr).position.set(s * BIKE.px, y, z); const dy = y + .095 - hy, dz = z - .02 - hz, D = Math.min(Math.hypot(dy, dz), L1 + L2 - .002), th = Math.atan2(-dz, -dy) - acos((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D)), sh = Math.PI - acos((L1 * L1 + L2 * L2 - D * D) / (2 * L1 * L2)); J['leg' + n].rotation.set(th, 0, s * .05); J['shin' + n].rotation.x = sh; J['foot' + n].rotation.x = -(th + sh) + .08 * Math.sin(B.w + (s > 0 ? 0 : Math.PI)); if (!a.em) { J['arm' + n].rotation.set(-1.02 - lean, 0, s * .2); J['fore' + n].rotation.x = -.22; } }
+    for (const [n, s] of [['L', 1], ['R', -1]]) { const y = cy + s * Math.cos(B.w) * BIKE.arm, z = cz + s * Math.sin(B.w) * BIKE.arm; (s > 0 ? B.pl : B.pr).position.set(s * BIKE.px, y, z); const dy = y + .095 - hy, dz = z - .02 - hz, D = Math.min(Math.hypot(dy, dz), L1 + L2 - .002), th = Math.atan2(-dz, -dy) - acos((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D)), sh = Math.PI - acos((L1 * L1 + L2 * L2 - D * D) / (2 * L1 * L2)); J['leg' + n].rotation.set(th, 0, s * .05); J['shin' + n].rotation.x = sh; J['foot' + n].rotation.x = -(th + sh) + .08 * Math.sin(B.w + (s > 0 ? 0 : Math.PI)); } if (!a.em) GRIP.bar(a, BIKE.grip);
   }
   function cow(a, J, dt, f) {
     const c = a.rig, up = c.up = (c.up || 0) + ((f & 4 ? 1 : 0) - (c.up || 0)) * Math.min(1, dt * 4), g = c.gl = (c.gl || 0) + ((f & 8 ? 1 : 0) - (c.gl || 0)) * Math.min(1, dt * 3);

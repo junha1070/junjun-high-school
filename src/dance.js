@@ -38,7 +38,8 @@ const DANCE_B = [ // 코르티스 REDRED (좌우를 뒤집은 것)
 ];
 const DANCE = (() => {
   const Q = THREE.Quaternion, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), E = (x, y, z, o = 'XYZ') => new Q().setFromEuler(new THREE.Euler(x, y, z, o));
-  const EASE = { io: u => u * u * (3 - 2 * u), out: u => 1 - Math.pow(1 - u, 3.4), back: u => { const c = 1.35, v = u - 1; return 1 + (c + 1) * v * v * v + c * v * v; } };
+  // io는 자세를 지날 때 멈추지 않고 흘러간다. out · back도 처음에는 천천히 떠난다
+  const EASE = { io: u => .32 * u + .68 * u * u * (3 - 2 * u), out: u => 1 - Math.pow(1 - Math.pow(u, 1.5), 2.8), back: u => { const c = 1.1, v = Math.pow(u, 1.35) - 1; return 1 + (c + 1) * v * v * v + c * v * v; } };
   const HERO_SH = .037, ARM = .428, LEG = .459, HOLD = .77;
   const basis = (a, p) => { const x = a.clone().normalize(), y = p.clone().addScaledVector(x, -p.dot(x)); if (y.lengthSq() < 1e-6) y.set(0, 0, 1).addScaledVector(x, -x.z); y.normalize(); return new Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y))); };
   // 이 몸의 치수 (한 번만 잰다)
@@ -51,17 +52,21 @@ const DANCE = (() => {
     const K = J['shin' + S].position, A = J['foot' + S].position, P = K.y * A.y + K.z * A.z, W = K.z * A.y - K.y * A.z, h = Math.hypot(P, W), c = clamp((T.lengthSq() - K.lengthSq() - A.lengthSq() - 2 * K.x * A.x) / (2 * h), -1, .9995), k = Math.atan2(W, P) + Math.acos(c), s = Math.sin(k), o = Math.cos(k), v = V(K.x + A.x, K.y + A.y * o - A.z * s, K.z + A.y * s + A.z * o), M = basis(T, V(Math.sin(turn), 0, Math.cos(turn))), N = basis(v, K.clone().addScaledVector(v, -K.dot(v) / v.lengthSq()).add(V(0, 0, 1e-4)));
     return { q: M.multiply(N.invert()), k };
   }
-  const mixA = (a, b, u) => a.map((x, i) => x + (b[i] - x) * u);
+  const mixA = (a, b, u) => (a.length < b.length ? b : a).map((_, i) => (a[i] || 0) + ((b[i] || 0) - (a[i] || 0)) * u), SOFT = [.03, .1, .17, .24];
   // 두 자세 사이를 섞어 몸에 입힌다. w: 평소 자세에서 얼마나 옮겨 왔나
   function apply(a, A, B, u, w, dip = 0) {
-    const h = a.rig, J = h.J, D = body(h), lk = D.len / LEG, y0 = u, U = clamp(u, 0, 1), n = k => mixA(A[k], B[k], u), hp = n('h'), rr = n('r'), s = n('s'), hd = n('n'), qb = E(rr[0], rr[1], rr[2], 'YXZ'); a.dz = 1;
+    const h = a.rig, J = h.J, D = body(h), lk = D.len / LEG, y0 = u, U = clamp(u, 0, 1), n = k => mixA(A[k], B[k], u), hp = n('h'), rr = n('r'), s = n('s'), hd = n('n'), qb = E(rr[0], rr[1], rr[2], 'YXZ'), yw = lerp(A.y || 0, B.y || 0, u); a.dz = 1;
     const F = [0, 1].map(i => { const p = A.f[i], q = B.f[i], v = mixA(p, q, U), far = Math.hypot(p[0] - q[0], p[2] - q[2]); v[1] = lerp(p[1], q[1], u); if (p[1] < .03 && q[1] < .03 && far > .02) v[1] += Math.sin(U * Math.PI) * Math.min(.05, far * .6); v[1] = Math.max(0, v[1]) + Math.max(0, Math.sin(v[4])) * .075; return v; });
     const hip = V(hp[0] * lk, D.hip + (hp[1] - dip) * lk, hp[2] * lk), off = [J.legL, J.legR].map(l => V(l.position.x, 0, l.position.z).applyQuaternion(qb)), at = F.map((f, i) => V((i ? -1 : 1) * f[0] * lk, D.sole + f[1] * lk, f[2] * lk + J.legL.position.z + J.shinL.position.z + J.footL.position.z)), mx = D.len * .998;
     F.forEach((f, i) => { const dx = at[i].x - hip.x - off[i].x, dz = at[i].z - hip.z - off[i].z, r = mx * mx - dx * dx - dz * dz; if (f[1] < .05 && r > 0) hip.y = Math.min(hip.y, at[i].y + Math.sqrt(r) - off[i].y); });
     const pos = hip.clone().sub(V(0, D.hip, 0).applyQuaternion(qb)), inv = qb.clone().invert();
-    h.body.position.lerp(pos, w); h.body.quaternion.slerp(qb, w); J.torso.quaternion.slerp(E(s[0], s[1], s[2], 'YXZ'), w); J.head.quaternion.slerp(E(hd[0], hd[1], hd[2], 'YXZ'), w);
+    if (yw) { const qy = E(0, yw, 0); h.body.position.lerp(pos.clone().applyQuaternion(qy), w); h.body.quaternion.slerp(qy.multiply(qb), w); } else { h.body.position.lerp(pos, w); h.body.quaternion.slerp(qb, w); } J.torso.quaternion.slerp(E(s[0], s[1], s[2], 'YXZ'), w); J.head.quaternion.slerp(E(hd[0], hd[1], hd[2], 'YXZ'), w);
     const pa = armsOf(D, A), pb = armsOf(D, B); for (const S of ['L', 'R']) { J['arm' + S].quaternion.slerp(pa[S].q.clone().slerp(pb[S].q, u), w); J['fore' + S].rotation.set(lerp(J['fore' + S].rotation.x, Math.min(-.02, lerp(pa[S].f, pb[S].f, u)), w), 0, 0); }
-    ['L', 'R'].forEach((S, i) => { const g = i ? -1 : 1, T = at[i].clone().sub(hip).sub(off[i]).applyQuaternion(inv), turn = clamp(g * F[i][3] - rr[1], -1, 1), o = leg(J, S, T, turn), qs = E(o.k, 0, 0), qf = qb.clone().multiply(o.q).multiply(qs).invert().multiply(E(F[i][4], g * F[i][3], 0, 'YXZ')); J['leg' + S].quaternion.slerp(o.q, w); J['shin' + S].rotation.set(lerp(J['shin' + S].rotation.x, o.k, w), 0, 0); J['foot' + S].quaternion.slerp(qf, w); });
+    ['L', 'R'].forEach((S, i) => { const p = A.q ? A.q[i] : SOFT, q = B.q ? B.q[i] : SOFT, c = mixA(p, q, U); PALM.curl(h, S, c, lerp(-.25, .5, clamp(c[1], 0, 1)), w); }); // 춤추고 노래할 때는 손끝을 편다
+    a.floor = !!(A.G || B.G); if (a.floor) for (const S of ['L', 'R']) { // 바닥을 짚은 손: 몸이 움직여도 그 자리에 있다
+      const p = A.G && A.G[S], q = B.G && B.G[S]; if (!p && !q) continue; const g = p && q ? mixA(p, q, U) : (p || q).slice(), k = p && q ? 1 : p ? 1 - U : U; if (p && q) g[1] += Math.sin(U * Math.PI) * Math.min(.06, Math.hypot(p[0] - q[0], p[2] - q[2]) * .5);
+      const qt = qb.clone().multiply(E(s[0], s[1], s[2], 'YXZ')).invert(), T = V(...g).sub(pos).applyQuaternion(qb.clone().invert()).sub(J.torso.position).applyQuaternion(E(s[0], s[1], s[2], 'YXZ').invert()), v = (x, y, z) => V(x, y, z).applyQuaternion(qt).toArray(), o = S === 'L' ? 1 : -1; PALM.reach(h, S, { p: T.toArray(), d: v(o * .35, -.1, 1), n: v(0, -1, 0), e: v(o, .3, -.5), c: [.05, .05, .08, .1], t: -.2 }, k * w); }
+    ['L', 'R'].forEach((S, i) => { const g = i ? -1 : 1, T = at[i].clone().sub(hip).sub(off[i]).applyQuaternion(inv), turn = clamp(g * F[i][3] - rr[1], -1, 1), o = leg(J, S, T, turn), qs = E(o.k, 0, 0), qf = qb.clone().multiply(o.q).multiply(qs).invert().multiply(E(F[i][4], g * F[i][3], 0, 'YXZ')); if (F[i][5]) qf.slerp(E(.75 * F[i][4], 0, 0), F[i][5]); J['leg' + S].quaternion.slerp(o.q, w); J['shin' + S].rotation.set(lerp(J['shin' + S].rotation.x, o.k, w), 0, 0); J['foot' + S].quaternion.slerp(qf, w); });
   }
   // t초의 자세. 표에 적힌 시각에 그 자세가 된다
   function at(a, K, t, w, beat = 60 / 137) { let i = 0; while (i < K.length - 2 && K[i + 1].t <= t) i++; const A = K[i], B = K[i + 1], v = clamp((t - A.t) / (B.t - A.t), 0, 1), b = lerp(A.b || 0, B.b || 0, v); apply(a, A, B, (EASE[B.e] || EASE.io)(v), w, b * (.5 - .5 * Math.cos(t / beat * TAU))); }
@@ -82,8 +87,13 @@ const DANCE = (() => {
   const CLIP = { 6: DANCE_A, 7: DANCE_B }, END = 7, LONG = END + HOLD + .55; // EMOTES의 7번, 8번 칸
   // 끝나면 부드럽게 서고, 추는 동안 다시 누르면 7번 자세에서 1번 자세로 이어 간다
   function run(a, e) { const K = CLIP[e.k], t = e.t; e.w = Math.min(1, (e.w || 0) + (e.dt || 0) * 5); if (t <= END + HOLD) { at(a, K, t, e.w); return true; } if (e.more) { const u = (t - END - HOLD) / .55; if (u >= 1) { e.t = 0; e.more = 0; at(a, K, 0, 1); } else apply(a, K[K.length - 1], K[0], EASE.io(u), 1); return true; } if (t >= LONG) return false; at(a, K, END, 1 - EASE.io((t - END - HOLD) / .55)); return true; }
-  function relax(a) { a.dz = 0; const J = a.rig.J, b = a.rig.body; b.position.x = b.position.z = 0; for (const k of ['foreL', 'foreR', 'legL', 'legR', 'shinL', 'shinR', 'footL', 'footR']) J[k].rotation.y = J[k].rotation.z = 0; J.torso.rotation.x = J.torso.rotation.z = 0; }
+  // 두 손을 어깨에서 잰 자리에 둔다 (만세처럼 팔을 드는 몸짓)
+  function hands(a, L, R, w = 1, c) { const D = body(a.rig), J = a.rig.J, p = { L: arm(D, 'L', L), R: arm(D, 'R', R) }; for (const S of ['L', 'R']) { J['arm' + S].quaternion.slerp(p[S].q, w); J['fore' + S].rotation.set(lerp(J['fore' + S].rotation.x, Math.min(-.02, p[S].f), w), 0, 0); if (c) PALM.curl(a.rig, S, c, c[1] > .6 ? .5 : -.15, w); } }
+  // 만세: 팔꿈치를 살짝 굽혀 V자로 들고, 두 손이 엇갈려 흔들린다. t 초, v 빠르기
+  const RAISE = { x: .385, y: .325, z: .05, sway: .035, open: [.08, .12, .18, .24] };
+  function raise(a, t, w = 1, v = 5.4, c = RAISE.open) { const s = Math.sin(t * v), o = Math.cos(t * v * .5), k = (g, q) => [RAISE.x + g * o * RAISE.sway, RAISE.y - Math.abs(s) * .035 + q * .02, RAISE.z + q * .025, 1, -.45, -.25]; hands(a, k(1, s), k(-1, -s), w, c); for (const [S, g] of [['L', 1], ['R', -1]]) PALM.turn(a.rig, S, [g * (.3 + o * g * .22), 1, .1], [-g * .25, -.1, 1], w); }
+  function relax(a) { a.dz = 0; a.floor = false; const J = a.rig.J, b = a.rig.body; b.position.x = b.position.z = 0; for (const k of ['foreL', 'foreR', 'legL', 'legR', 'shinL', 'shinR', 'footL', 'footR']) J[k].rotation.y = J[k].rotation.z = 0; J.torso.rotation.x = J.torso.rotation.z = 0; }
   // 왼쪽과 오른쪽을 바꾼 자세
   const flip = k => ({ ...k, h: [-k.h[0], k.h[1], k.h[2]], r: [k.r[0], -k.r[1], -k.r[2]], s: [k.s[0], -k.s[1], -k.s[2]], n: [k.n[0], -k.n[1], -k.n[2]], L: k.R, R: k.L, f: [k.f[1], k.f[0]] });
-  return { run, at, apply, relax, flip, chain, STEP, CLIP, LONG, has: k => !!CLIP[k] };
+  return { hands, raise, run, at, apply, relax, flip, chain, STEP, CLIP, LONG, has: k => !!CLIP[k] };
 })();

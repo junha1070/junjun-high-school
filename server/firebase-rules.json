@@ -1,0 +1,338 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "admin": {
+      ".read": "auth != null && root.child('admin').isString() && root.child('ids/' + root.child('admin').val()).val() === auth.uid"
+    },
+    "ids": {
+      "$id": {
+        ".read": "auth != null",
+        ".validate": "$id.matches(/^[a-z0-9_]{4,16}$/) && newData.isString()",
+        ".write": "auth != null && !root.child('blocked/' + auth.uid).exists() && !data.exists() && newData.val() === auth.uid && auth.token.email === $id + '@junjun-school.firebaseapp.com'"
+      }
+    },
+    "users": {
+      ".indexOn": ["id", "last"],
+      ".read": "auth != null && root.child('admin').isString() && root.child('ids/' + root.child('admin').val()).val() === auth.uid",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['id', 'at', 'last'])",
+        ".write": "(auth != null && !root.child('blocked/' + auth.uid).exists() && auth.uid === $uid && newData.exists()) || (auth != null && root.child('admin').isString() && root.child('ids/' + root.child('admin').val()).val() === auth.uid && !newData.exists())",
+        "at": {
+          ".validate": "data.exists() ? newData.val() === data.val() : newData.val() === now"
+        },
+        "id": {
+          ".validate": "newData.isString() && root.child('ids/' + newData.val()).val() === $uid"
+        },
+        "last": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "p": {
+          "day": {
+            ".validate": "newData.isNumber()"
+          },
+          "goal": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "money": {
+            ".validate": "newData.isNumber()"
+          },
+          "nick": {
+            ".validate": "newData.isString() && newData.val().length <= 10"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "saves": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || (auth != null && root.child('admin').isString() && root.child('ids/' + root.child('admin').val()).val() === auth.uid))",
+        ".validate": "newData.hasChildren(['s', 't', 'w'])",
+        ".write": "(auth != null && !root.child('blocked/' + auth.uid).exists() && auth.uid === $uid && newData.exists()) || (auth != null && root.child('admin').isString() && root.child('ids/' + root.child('admin').val()).val() === auth.uid && !newData.exists())",
+        "s": {
+          ".validate": "newData.isString() && newData.val().length <= 600000"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "w": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "art": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && root.child('admin').isString() && root.child('ids/' + root.child('admin').val()).val() === auth.uid && !newData.exists()",
+        "$i": {
+          ".validate": "$i.matches(/^[0-7]$/) && newData.hasChildren(['img'])",
+          ".write": "auth != null && !root.child('blocked/' + auth.uid).exists() && auth.uid === $uid",
+          "a": {
+            ".validate": "newData.isString() && newData.val().length <= 10"
+          },
+          "img": {
+            ".validate": "newData.isString() && newData.val().length <= 130000"
+          },
+          "t": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        }
+      }
+    },
+    "logs": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || (auth != null && root.child('admin').isString() && root.child('ids/' + root.child('admin').val()).val() === auth.uid))",
+        ".write": "auth != null && root.child('admin').isString() && root.child('ids/' + root.child('admin').val()).val() === auth.uid && !newData.exists()",
+        "$day": {
+          ".validate": "$day.matches(/^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/) && newData.hasChildren(['j', 't'])",
+          ".write": "auth != null && !root.child('blocked/' + auth.uid).exists() && auth.uid === $uid && newData.exists()",
+          "j": {
+            ".validate": "newData.isString() && newData.val().length <= 6000"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        }
+      }
+    },
+    "gifts": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || (auth != null && root.child('admin').isString() && root.child('ids/' + root.child('admin').val()).val() === auth.uid))",
+        ".write": "auth != null && root.child('admin').isString() && root.child('ids/' + root.child('admin').val()).val() === auth.uid && !newData.exists()",
+        "$g": {
+          ".validate": "newData.hasChildren(['k', 'n', 'at'])",
+          ".write": "auth != null && root.child('admin').isString() && root.child('ids/' + root.child('admin').val()).val() === auth.uid",
+          "at": {
+            ".validate": "data.exists() ? newData.val() === data.val() : newData.val() === now"
+          },
+          "got": {
+            ".validate": "newData.val() === now || newData.val() === data.val()",
+            ".write": "auth != null && !root.child('blocked/' + auth.uid).exists() && auth.uid === $uid && data.parent().child('at').exists() && !data.exists()"
+          },
+          "it": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "k": {
+            ".validate": "newData.val().matches(/^(money|item|coupon)$/)"
+          },
+          "msg": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "n": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 1000000"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        }
+      }
+    },
+    "memos": {
+      ".read": "auth != null && root.child('admin').isString() && root.child('ids/' + root.child('admin').val()).val() === auth.uid",
+      "$uid": {
+        ".validate": "newData.isString() && newData.val().length <= 500",
+        ".write": "auth != null && root.child('admin').isString() && root.child('ids/' + root.child('admin').val()).val() === auth.uid"
+      }
+    },
+    "blocked": {
+      ".read": "auth != null && root.child('admin').isString() && root.child('ids/' + root.child('admin').val()).val() === auth.uid",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".validate": "newData.val() === true",
+        ".write": "auth != null && root.child('admin').isString() && root.child('ids/' + root.child('admin').val()).val() === auth.uid && $uid !== auth.uid"
+      }
+    },
+    "friends": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && root.child('admin').isString() && root.child('ids/' + root.child('admin').val()).val() === auth.uid && !newData.exists()",
+        "$f": {
+          ".validate": "newData.hasChildren(['id', 'nick', 'at'])",
+          ".write": "auth != null && !root.child('blocked/' + auth.uid).exists() && ((auth.uid === $uid && (!newData.exists() || root.child('asks/' + $uid + '/' + $f).exists())) || (auth.uid === $f && (!newData.exists() || root.child('asks/' + $f + '/' + $uid).exists())))",
+          "at": {
+            ".validate": "newData.val() === now"
+          },
+          "id": {
+            ".validate": "newData.isString() && root.child('ids/' + newData.val()).val() === $f"
+          },
+          "nick": {
+            ".validate": "newData.isString() && newData.val().length <= 10"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        }
+      }
+    },
+    "asks": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$f": {
+          ".validate": "newData.hasChildren(['id', 'nick', 'at'])",
+          ".write": "auth != null && !root.child('blocked/' + auth.uid).exists() && $uid !== $f && ((auth.uid === $f && root.child('users/' + $uid).exists()) || (auth.uid === $uid && !newData.exists()))",
+          "at": {
+            ".validate": "newData.val() === now"
+          },
+          "id": {
+            ".validate": "newData.isString() && root.child('ids/' + newData.val()).val() === $f"
+          },
+          "nick": {
+            ".validate": "newData.isString() && newData.val().length <= 10"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        }
+      }
+    },
+    "dm": {
+      "$pair": {
+        ".read": "auth != null && ($pair.beginsWith(auth.uid + '_') || $pair.endsWith('_' + auth.uid))",
+        "$m": {
+          ".validate": "newData.hasChildren(['f', 't', 'at'])",
+          ".write": "auth != null && !root.child('blocked/' + auth.uid).exists() && ($pair.beginsWith(auth.uid + '_') || $pair.endsWith('_' + auth.uid)) && !data.exists() && root.child('friends/' + auth.uid + '/' + $pair.replace(auth.uid, '').replace('_', '')).exists()",
+          "at": {
+            ".validate": "newData.val() === now"
+          },
+          "f": {
+            ".validate": "newData.val() === auth.uid"
+          },
+          "t": {
+            ".validate": "newData.isString() && newData.val().length <= 200 && newData.val().length >= 1"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        }
+      }
+    },
+    "unread": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$f": {
+          ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() + 1 : 1)",
+          ".write": "auth != null && !root.child('blocked/' + auth.uid).exists() && ((auth.uid === $uid && !newData.exists()) || (auth.uid === $f && root.child('friends/' + auth.uid + '/' + $uid).exists()))"
+        }
+      }
+    },
+    "invites": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$f": {
+          ".validate": "newData.hasChildren(['code', 'nick', 'at'])",
+          ".write": "auth != null && !root.child('blocked/' + auth.uid).exists() && ((auth.uid === $uid && !newData.exists()) || (auth.uid === $f && root.child('friends/' + auth.uid + '/' + $uid).exists()))",
+          "at": {
+            ".validate": "newData.val() === now"
+          },
+          "code": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Z0-9]{5}$/)"
+          },
+          "nick": {
+            ".validate": "newData.isString() && newData.val().length <= 10"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        }
+      }
+    },
+    "on": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('friends/' + $uid + '/' + auth.uid).exists())",
+        ".write": "auth != null && !root.child('blocked/' + auth.uid).exists() && auth.uid === $uid",
+        "n": {
+          ".validate": "newData.isString() && newData.val().length <= 10"
+        },
+        "r": {
+          ".validate": "newData.isNumber()"
+        },
+        "z": {
+          ".validate": "newData.isString() && newData.val().length <= 12"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "rooms": {
+      "$code": {
+        ".read": "auth != null && data.child('m/' + auth.uid).exists()",
+        ".validate": "$code.matches(/^[A-Z0-9]{5}$/) && newData.hasChildren(['at', 'host'])",
+        ".write": "auth != null && !root.child('blocked/' + auth.uid).exists() && ((!data.exists() && newData.child('host').val() === auth.uid) || (data.child('host').val() === auth.uid && !newData.exists()))",
+        "at": {
+          ".read": "auth != null",
+          ".validate": "data.exists() ? newData.val() === data.val() : newData.val() === now"
+        },
+        "e": {
+          "$e": {
+            ".validate": "newData.hasChildren(['u', 'k', 'at'])",
+            ".write": "auth != null && !root.child('blocked/' + auth.uid).exists() && !data.exists() && root.child('rooms/' + $code + '/m/' + auth.uid).exists()",
+            "at": {
+              ".validate": "newData.val() === now"
+            },
+            "k": {
+              ".validate": "newData.val().matches(/^(chat|emote|show)$/)"
+            },
+            "s": {
+              ".validate": "newData.isString() && newData.val().length <= 12"
+            },
+            "u": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "v": {
+              ".validate": "newData.isString() && newData.val().length <= 120"
+            },
+            "$other": {
+              ".validate": "false"
+            }
+          }
+        },
+        "host": {
+          ".validate": "data.exists() ? newData.val() === data.val() : newData.val() === auth.uid"
+        },
+        "m": {
+          "$uid": {
+            ".validate": "auth.uid === $uid && newData.hasChildren(['nick', 'look'])",
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('rooms/' + $code + '/at').exists() && !root.child('blocked/' + auth.uid).exists()))",
+            "look": {
+              ".validate": "newData.isString() && newData.val().length <= 600"
+            },
+            "nick": {
+              ".validate": "newData.isString() && newData.val().length <= 10"
+            },
+            "pet": {
+              ".validate": "newData.isString() && newData.val().length <= 200"
+            },
+            "$other": {
+              ".validate": "false"
+            }
+          }
+        },
+        "p": {
+          "$uid": {
+            ".validate": "auth.uid === $uid && newData.isString() && newData.val().length <= 140",
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || root.child('rooms/' + $code + '/m/' + auth.uid).exists())"
+          }
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    }
+  }
+}

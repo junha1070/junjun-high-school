@@ -10,13 +10,16 @@ const EVENTS = [
   { id: 'concert', day: 25, t: '고은진 콘서트', hint: '낮고 긴 소리가 무대를 울린다. 친한 사람에게는 특별한 자리가 있다던데.', want: ['eunjeun', 80] },
   { id: 'jealous', day: 38, t: '공주희의 질투', hint: '"요즘 걔랑 친해졌더라?" 거울 속 눈빛이 심상치 않다.', need: ['chaemin', 60] },
   { id: 'theft', day: 40, to: 45, n: 6, each: 1, t: '3억 베이스 도난사건', hint: '바닥에 신문지가 잔뜩 떨어져 있다. 맨 마지막 줄에 적힌 이름은…?', steps: ['사라진 베이스', '첫 번째 단서', '두 번째 단서', '세 번째 단서', '네 번째 단서', '범인의 정체'] },
+  { id: 'dsDream', day: 52, t: '동스청의 꿈', hint: '밤늦도록 꺼지지 않는 무대 조명. 춤이 멈춘 자리에 낡은 대본 한 권.', need: ['dongs', 70] },
+  { id: 'dsBye', day: 62, t: '바다 건너로', hint: '이른 아침, 바퀴 달린 가방 소리. 누군가 정문 앞에서 기다리고 있다.', need: ['dongs', 80] },
+  { id: 'dsNews', get day() { const t = ST && ST.tale; return !t || !t.dsAt ? ST && ST.day && ST.day.n >= 65 ? 999 : 65 : t.grad ? 65 : Math.max(65, t.dsAt + 3); }, t: '화면 속의 그 사람', hint: '온 학교의 휴대폰에서 같은 목소리가 흘러나온다. 어디선가 들어 본 목소리다.' }, // 떠나고 3 Day 뒤
   { id: 'boom', day: 70, t: '너트브 스타', hint: '조회수가 멈추지 않는다. 모자를 깊게 쓴 손님이 찾아온다.', need: ['eunjeun', 100] },
   { id: 'farewell', day: 71, t: '마지막 연주', hint: '좋은 소식인데 왜 눈물이 날까. 무대의 불이 켜진다.' },
   { id: 'interview', day: 86, t: '서울대 당근언어학과 면접', hint: '당근의 말을 알아듣는 사람을 찾는 대학이 있다고 한다.' },
   { id: 'ending', day: 100, t: '조기졸업', hint: '전교생이 공연장에 모였다. 상장에는 무슨 말이 적혀 있을까?' },
 ];
-// 일일 퀘스트: 날마다 친구들의 작은 사건 3개 (내용은 stories.js). 못 끝내도 아무 일 없이 다음 날 새것으로 바뀐다 (중요 사건과는 관련 없음)
-const DAILY_N = 3, DAILY = [];
+// 일일 퀘스트: 날마다 친구의 작은 사건 1개 (내용은 stories.js). 못 끝내도 아무 일 없이 다음 날 새것으로 바뀐다 (중요 사건과는 관련 없음)
+const DAILY_N = 1, DAILY = [];
 const CAL = { // Day 1 = 2027년 4월 1일 목요일. 평일에만 번호가 붙는다
   start: Date.UTC(2027, 3, 1), last: 100, months: [4, 5, 6, 7, 8], WD: ['일', '월', '화', '수', '목', '금', '토'], EN: { 4: 'APRIL', 5: 'MAY', 6: 'JUNE', 7: 'JULY', 8: 'AUGUST' },
   date(n) { const k = n - 1 + 3; const w = Math.floor(k / 5), d = k % 5; return new Date(CAL.start + (w * 7 + d - 3) * 86400000); }, // 4월 1일은 그 주의 네 번째 평일
@@ -32,7 +35,7 @@ async function showAd() {
 const DAY = (() => {
   const play = {}, E = id => EVENTS.find(e => e.id === id), D = () => ST.day, tell = t => NET.toast(t), save = () => SAVE.store(ST), fresh = () => ({ n: 1, at: KST.date(), ev: {}, daily: null }), step = e => D().ev[e.id] || 0, total = e => e.n || 1, done = e => step(e) >= total(e), end = e => e.to || e.day;
   // 저장 자료 다듬기
-  function fix(v, s) { const F = fresh(), I = (x, m, d) => Number.isInteger(x) && x >= 0 && x <= m ? x : d; if (!v || typeof v !== 'object') { if (s && s.flags && s.flags.namjun === 2) F.ev.enter = 1; return F; } const r = { n: Math.max(1, I(v.n, CAL.last, 1)), at: I(v.at, F.at, F.at), ev: {}, daily: null }; for (const e of EVENTS) { const k = I((v.ev || {})[e.id], total(e), 0); if (k) r.ev[e.id] = k; } const q = v.daily; if (q && q.v === 2 && typeof q.key === 'string' && Array.isArray(q.l)) r.daily = { v: 2, key: q.key, l: q.l.filter(x => x && I(x.i, DAILY.length - 1, -1) >= 0).slice(0, DAILY_N).map(x => ({ i: x.i, n: I(x.n, DAILY[x.i].steps.length, 0), c: I(x.c, 255, 0), got: x.got ? 1 : 0 })) }; return r; }
+  function fix(v, s) { const F = fresh(), I = (x, m, d) => Number.isInteger(x) && x >= 0 && x <= m ? x : d; if (!v || typeof v !== 'object') { if (s && s.flags && s.flags.namjun === 2) F.ev.enter = 1; return F; } const r = { n: Math.max(1, I(v.n, CAL.last, 1)), at: I(v.at, F.at, F.at), ev: {}, daily: null }; for (const e of EVENTS) { const k = I((v.ev || {})[e.id], total(e), 0); if (k) r.ev[e.id] = k; } if (s && s.tale && s.tale.gone && s.tale.gone.dongs) r.ev.dsDream = r.ev.dsBye = 1; /* 예전 저장: 이미 떠났다 */ const q = v.daily; if (q && q.v === 3 && typeof q.key === 'string' && Array.isArray(q.l)) r.daily = { v: 3, key: q.key, l: q.l.filter(x => x && I(x.i, DAILY.length - 1, -1) >= 0).slice(0, DAILY_N).map(x => ({ i: x.i, n: I(x.n, DAILY[x.i].steps.length, 0), c: I(x.c, 255, 0), got: x.got ? 1 : 0 })) }; return r; }
   // 이 사건 때문에 d일에서 다음 날로 넘어갈 수 없는가
   const holds = (e, d) => !done(e) && (e.each ? d >= e.day && step(e) < Math.min(d, e.to) - e.day + 1 : end(e) <= d), stuck = d => EVENTS.some(e => holds(e, d));
   const pending = () => EVENTS.filter(e => !done(e) && e.day <= D().n && (!e.each || step(e) < D().n - e.day + 1)), marked = d => EVENTS.filter(e => d >= e.day && d <= end(e)); // 오늘 할 사건 · 달력에 표시할 사건
@@ -44,7 +47,7 @@ const DAY = (() => {
   // ── 날짜 ──
   // 사건 고르기: 어제 한 것은 빼고, 되도록 주인공이 겹치지 않게
   const lot = (l, was = []) => { const L = DAILY.map((_, i) => i).filter(i => !l.some(x => x.i === i) && INCIDENT.can(i)).sort(() => Math.random() - .5).sort((a, b) => was.includes(a) - was.includes(b) || !!DAILY[b].fest - !!DAILY[a].fest); while (l.length < DAILY_N && L.length) { const k = Math.max(0, L.findIndex(i => !l.some(x => DAILY[x.i].by === DAILY[i].by))), i = L.splice(k, 1)[0]; l.push({ i, n: 0, c: 0, got: 0 }); } return l; };
-  function newDaily() { const key = `${KST.date()}:${D().n}`, old = D().daily; if (old && old.v === 2 && old.key === key) return; D().daily = { v: 2, key, l: lot([], old && old.v === 2 ? old.l.map(x => x.i) : []) }; INCIDENT.heard.clear(); save(); WORK.redraw('quest'); }
+  function newDaily() { const key = `${KST.date()}:${D().n}`, old = D().daily; if (old && old.v === 3 && old.key === key) return; D().daily = { v: 3, key, l: lot([], old && old.v === 3 ? old.l.map(x => x.i) : []) }; INCIDENT.heard.clear(); save(); WORK.redraw('quest'); }
   function roll() { let k = KST.date() - D().at; const n0 = D().n; if (k > 0) { while (k-- > 0 && D().n < CAL.last && !stuck(D().n)) D().n++; D().at = KST.date(); save(); } newDaily(); return D().n - n0; }
   function show() { const b = $('bDay'); b.querySelector('b').textContent = `Day ${D().n}`; b.querySelector('small').textContent = `${NIGHT.on ? '🌙' : '☀️'} ${CAL.text(D().n).replace('요일', '')}`; }
   const announce = () => UI.where(`Day ${D().n}`, CAL.text(D().n));

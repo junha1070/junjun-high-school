@@ -53,7 +53,7 @@ function makeCalf() {
 
 // ── 애니메이션 ──
 function animHuman(h, dt, speed, look = 0) {
-  h.t += dt; h.amt += (clamp(speed / 2.2, 0, 1) - h.amt) * Math.min(1, dt * 9); h.phase += speed * dt * 4.1; const a = h.amt, p = h.phase, s = Math.sin(p), J = h.J, br = Math.sin(h.t * 2.1);
+  h.t += dt; h.amt += (clamp(speed / 2.2, 0, 1) - h.amt) * Math.min(1, dt * 9); h.phase += speed * dt * 4.1; if (h.H && h.H.on) PALM.rest(h); const a = h.amt, p = h.phase, s = Math.sin(p), J = h.J, br = Math.sin(h.t * 2.1);
   for (const [k, g] of [['L', 1], ['R', -1]]) { const q = s * g, c = Math.cos(p) * g; J['leg' + k].rotation.x = -q * .58 * a; J['shin' + k].rotation.x = (Math.max(0, c) * .85 + .06) * a; J['foot' + k].rotation.x = (q * .22 - Math.max(0, c) * .3) * a; J['arm' + k].rotation.set(q * .62 * a + br * .018 * (1 - a), 0, g * (.13 + (h.az || 0) + .05 * a + br * .014 * (1 - a))); J['fore' + k].rotation.x = -(.12 + .38 * a + Math.max(0, -q) * .25 * a); }
   h.body.position.y = Math.abs(Math.cos(p)) * .045 * a - .012 * a; h.body.rotation.set(.05 * a, 0, Math.sin(p) * .025 * a); J.torso.rotation.y = s * .09 * a; J.torso.scale.set(1 + br * .006 * (1 - a), 1 + br * .011 * (1 - a), 1 + br * .013 * (1 - a));
   if (h.X) for (const k in h.X) h.X[k].tick && h.X[k].tick(dt); // 비둘기, 후광 같은 덧붙이
