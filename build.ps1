@@ -12,6 +12,7 @@ $pics = foreach ($p in Get-ChildItem -LiteralPath (Join-Path $root 'src/pics') -
 $figs = foreach ($p in Get-ChildItem -LiteralPath (Join-Path $root 'src/figs') -Filter *.json | Sort-Object Name) { $j = [IO.File]::ReadAllText($p.FullName, $utf8); "$($p.BaseName): " + $j.Substring(0, $j.Length - 1) + ",""img"":""data:image/webp;base64,$([Convert]::ToBase64String([IO.File]::ReadAllBytes(($p.FullName -replace 'json$', 'webp'))))""}" }
 $parts = @("<script>`nwindow.FIG = { $($figs -join ",`n") };`n</script>") + $parts
 $parts = @("<script>`nconst PICS = { $($pics -join ",`n") };`n</script>") + $parts
+$html = $html.Replace('%TITLEFONT%', [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $root 'src/title-font.woff2'))))
 $html = $html.Replace('%FAVICON%', 'data:image/png;base64,' + [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $root 'src/favicon.png'))))
 $html = $html.Replace('<!--SCRIPTS-->', ($parts -join "`n"))
 [IO.File]::WriteAllText((Join-Path $root 'index.html'), $html, $utf8)

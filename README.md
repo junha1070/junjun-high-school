@@ -1,4 +1,4 @@
-# JUNJUN HIGH SCHOOL (준준고등학교 이야기)
+# HUNDRED DAYS
 
 송아지 몽실이와 함께 다니는 3D 학교생활 게임입니다.
 
@@ -13,4 +13,4 @@
 
 `src/`의 파일을 고치고 `build.ps1`을 실행하면 `index.html`이 새로 만들어집니다. `index.html`을 직접 고치지 마세요.
 
-3D 그리기에는 [three.js](https://threejs.org)(MIT)를 씁니다.
+3D 그리기에는 [three.js](https://threejs.org)(MIT)를 씁니다. 제목 글씨는 [함렛(Hahmlet)](https://fonts.google.com/specimen/Hahmlet) 폰트(SIL Open Font License 1.1)입니다.

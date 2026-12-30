@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>준준고등학교 이야기</title>
+<title>HUNDRED DAYS</title>
 <link rel="icon" type="image/png" href="%FAVICON%">
 <link rel="apple-touch-icon" href="src/icon-180.png">
 <style>
@@ -43,7 +43,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--go);outline-off
 .card input,#chat input{font:inherit;font-size:19px;width:100%;padding:11px 15px;border:2px solid var(--ln);border-radius:12px;background:#fff;color:var(--ink);text-align:center;margin-bottom:16px;pointer-events:auto;-webkit-user-select:text;user-select:text}
 .col{display:flex;flex-direction:column;gap:11px}
 #title{inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:9vh;gap:12px;background:linear-gradient(transparent 45%,rgba(60,28,30,.5))}
-#title h1{margin:0;color:#fff3dc;font-size:clamp(38px,6.4vw,76px);line-height:1.1;text-align:center;text-shadow:0 4px 0 #7d1822,0 8px 24px rgba(60,20,20,.5);letter-spacing:-.02em}
+@font-face{font-family:Hahmlet;font-weight:800;src:url(data:font/woff2;base64,%TITLEFONT%) format("woff2")}
+#title h1,#credits h2{font-family:Hahmlet,serif;font-weight:800}
+#title h1{margin:0;color:#fff3dc;font-size:clamp(38px,6.4vw,76px);line-height:1.1;text-align:center;text-shadow:0 4px 0 #7d1822,0 8px 24px rgba(60,20,20,.5);letter-spacing:.01em}
+body:has(#title[style*="flex"]) #goal{display:none!important}
 #title p{margin:0 0 10px;color:#fff3dc;font-size:18px;text-shadow:0 2px 6px rgba(60,20,20,.8)}
 #dress{top:0;right:0;bottom:0;width:min(420px,46vw);background:var(--pa);border-left:3px solid var(--ln);display:none;flex-direction:column;pointer-events:auto}
 #dress h2{margin:20px 24px 10px;font-size:24px}#tabs{display:flex;flex-wrap:wrap;gap:6px;padding:0 24px 12px}
@@ -124,7 +127,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--go);outline-off
 <div id="vig"></div>
 <div id="ui">
   <div id="labels"></div>
-  <div id="title"><h1>준준고등학교 이야기</h1><p>당근밭에서 온 전학생의 첫 학기</p><div id="ask" role="status"></div><div id="goBox"><button class="btn" id="bNew">새로 시작</button><button class="btn sub" id="bCont">이어서 하기</button></div><div id="door"></div></div>
+  <div id="title"><h1>HUNDRED DAYS</h1><p>당근밭에서 온 전학생의 첫 학기</p><div id="ask" role="status"></div><div id="goBox"><button class="btn" id="bNew">새로 시작</button><button class="btn sub" id="bCont">이어서 하기</button></div><div id="door"></div></div>
   <div id="dress"><h2>내 모습 꾸미기</h2><div id="tabs"></div><div id="opts"></div><footer><button class="btn sub" id="bRand">무작위</button><button class="btn" id="bDone">닉네임 설정하기</button></footer></div>
   <div id="goal"></div>
   <div id="help"><kbd>WASD</kbd>이동 <kbd>Shift</kbd>달리기 <kbd>E</kbd>들어가기·말 걸기 <kbd>B</kbd>가방 <kbd>Q</kbd>퀘스트 <kbd>C</kbd>달력 <kbd>R</kbd>자전거 <kbd>1~8</kbd>동작·춤 <kbd>Enter</kbd>채팅 <kbd>휠</kbd>확대</div>
