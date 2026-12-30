@@ -78,7 +78,7 @@ DAILY.push(
   { id: 'tea', t: '교장 선생님의 특별한 차', about: '김준하 선생님이 손님께 드릴 차를 고민하고 계세요.', by: 'junha', pay: 2000, steps: [
     { do: '교장실에서 고민 들어 드리기', at: 'junha', say: [['junha', '내일 귀한 손님이 오시는데, 녹차만 드리기에는 아쉽구나. 우리 학교 냄새가 나는 차는 없을까?'], ['me', '학교 냄새요? 풀 냄새 같은 거요?'], ['junha', '그래, 그거란다. 예은이가 풀이름을 잘 알지. 한번 물어봐 주렴.']] },
     { do: '박예은에게 차로 마실 풀 묻기', at: 'yeeun', say: [['yeeun', '정원 온실 옆에 민트가 있어. 『한국의 풀』 84쪽. 옆에 토끼 스티커 붙여 놨어.'], ['me', '토끼도 민트를 먹어?'], ['yeeun', '아니. 그냥 귀여워서 붙였어.']] },
-    { do: '정원에서 민트 잎 따기', spot: [['garden', -4.6, 2.6]], label: '민트 따기', icon: '🌿', say: [['', '손끝으로 잎을 살짝 비비자 시원한 향이 퍼졌다. 여린 잎만 골라 조금 땄다.'], ['me', '벌이 먼저 왔다 갔네. 나머지는 네 거야.']] },
+    { do: '정원에서 민트 잎 따기', spot: [['garden', -4.6, 2.6]], label: '민트 따기', icon: '🍃', say: [['', '손끝으로 잎을 살짝 비비자 시원한 향이 퍼졌다. 여린 잎만 골라 조금 땄다.'], ['me', '벌이 먼저 왔다 갔네. 나머지는 네 거야.']] },
     { do: '김준하 선생님과 차 마셔 보기', at: 'junha', say: [['junha', '음… 코끝이 아침 운동장 같구나. 어디 보자, 이름이 있어야겠는데.']], ask: ['무슨 차라고 소개할까?', ['「준준의 아침」이요.', 2, '호호, 손님보다 내가 먼저 반하겠구나. 한 잔 더 하렴.'], ['「후광 차」요!', 2, '하하하! 마시면 빛난다고 해야겠다. 얘야, 넌 장사를 해도 되겠어.']] }],
     talk: { gayoung: ['민트 냄새… 잠이 깨려고 해…. 위험해….', '그게 좋은 거 아니야?', '나한테는… 재난이야….'] } },
   { id: 'title', t: '은진이의 소리 모으기', about: '고은진이 새 곡에 넣을 학교 소리를 모으고 있어요.', by: 'eunjeun', pay: 1800, steps: [
@@ -142,7 +142,7 @@ const INCIDENT = (() => {
   function next(x, add = 0) { const d = DAILY[x.i]; if (step(x).follow) { const g = G.npcs.find(a => a.id === step(x).at); if (g) ZOO.handOver(g); } x.n++; x.c = 0; if (done(x)) { x.got = 1; WALLET.add(d.pay); if (d.item) WORK.give(d.item[0], d.item[1], 1); up(d.by, STORY_LIKE + add); AU.sfx('ding'); NET.toast(`사건 해결! 「${d.t}」 ${won(d.pay)}${d.item ? `, ${ITEMS[d.item[0]].name} ${d.item[1]}개` : ''} · ${PEOPLE[d.by].name} 친밀도 +${STORY_LIKE + add}`); } else NET.toast(`다음 할 일: ${step(x).do}`); SAVE.store(ST); WORK.goal(); WORK.redraw('quest'); sig = ''; }
   // 찾는 물건: 지금 구역에 있으면 반짝이는 표시를 세운다
   function clear() { for (const m of marks) { m.g.removeFromParent(); m.l.off(); const L = m.z.triggers, i = L.indexOf(m.t); if (i >= 0) L.splice(i, 1); } marks = []; }
-  const emo = {}; const face = e => emo[e] || (emo[e] = new THREE.SpriteMaterial({ map: tex(canvas(128, 128, g => { g.font = '92px "Segoe UI Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, 64, 70); })), transparent: true, toneMapped: false, depthWrite: false }));
+  const emo = {}; const face = e => emo[e] || (emo[e] = new THREE.SpriteMaterial({ map: tex(canvas(128, 128, g => EMO.draw(g, e, 64, 64, 120, () => { emo[e].map.needsUpdate = true; }))), transparent: true, toneMapped: false, depthWrite: false }));
   function lay() {
     clear(); const z = G.zone; for (const x of live()) { const s = step(x); if (!s.spot) continue; s.spot.forEach(([zone, px, pz], i) => {
       if (zone !== z.id || (x.c || 0) >> i & 1) return; const [a, b] = FRIEND.freeSpot(z, 0, px, pz, .4), g = new THREE.Group(), y = z.ground(0, a, b), r = new THREE.Mesh(new THREE.RingGeometry(.5, .64, 40).rotateX(-HP), new THREE.MeshBasicMaterial({ color: 0xffd35a, transparent: true, opacity: .9, depthWrite: false })); r.position.y = .05; g.add(r); let o; if (s.animal) { o = makeAnimal(s.animal); g.add(o.root); } else { const q = new THREE.Sprite(face(s.icon)); q.scale.setScalar(.52); q.position.y = .55; g.add(q); o = { q }; } g.position.set(a, y, b); z.scene.add(g);

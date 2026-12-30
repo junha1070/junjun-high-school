@@ -2,7 +2,7 @@
 // 이 화면을 억지로 열어도 자료는 나오지 않는다. 읽기와 쓰기마다 서버(Firebase 보안 규칙)가 관리자인지 다시 확인한다.
 // 비밀번호는 Firebase 로그인 서버에만 있어서 관리자도 볼 수 없다
 const ADMIN = (() => {
-  const PAGE = 30, COUPON = [['adSkip', '🎟️ 광고 건너뛰기 쿠폰 (장)'], ['', '🎟️ 용돈 쿠폰 (원)']], esc = t => UI.esc(String(t === undefined || t === null ? '' : t)), day = t => t ? new Date(t).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' }) : '-', bad = e => /permission/i.test(String(e && (e.code || e.message))) ? '서버가 막았어요. 관리자만 할 수 있어요.' : '서버에 연결하지 못했어요. 잠시 뒤에 다시 해 주세요.';
+  const PAGE = 30, COUPON = [['adSkip', '🎟️ 광고 건너뛰기 쿠폰 (장)'], ['', '💵 용돈 쿠폰 (원)']], esc = t => UI.esc(String(t === undefined || t === null ? '' : t)), day = t => t ? new Date(t).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' }) : '-', bad = e => /permission/i.test(String(e && (e.code || e.message))) ? '서버가 막았어요. 관리자만 할 수 있어요.' : '서버에 연결하지 못했어요. 잠시 뒤에 다시 해 주세요.';
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }, btn = (t, f, cls = 'mini') => { const b = el('button', cls, t); b.type = 'button'; b.onclick = () => { AU.sfx('tap'); f(b); }; return b; };
   // 바꾸거나 지우기 전에 한 번 더 묻는다
   const sure = (box, text, yes) => new Promise(r => { const d = el('div', 'sure'); d.setAttribute('role', 'alertdialog'); d.append(el('p', '', text)); const w = el('div', 'row'); const off = v => { d.remove(); r(v); }; const no = btn('그만두기', () => off(false), 'btn sub'); w.append(btn(yes, () => off(true), 'btn'), no); d.append(w); box.append(d); no.focus(); });

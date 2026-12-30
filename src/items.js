@@ -9,7 +9,7 @@ const LIKE = { start: 20, warn: 5, low: 15, rest: 2 * 60, mult: 2, again: 1, que
 const ITEMS = { // buy: 살 때 값, sell: 팔 때 값, eat: 먹을 수 있음
   carrotSeed: { name: '당근 씨앗', icon: '🌱', buy: 100 }, berrySeed: { name: '딸기 모종', icon: '🌿', buy: 300 }, pumpkinSeed: { name: '호박씨', icon: '🥜', buy: 700 },
   carrot: { name: '당근', icon: '🥕', buy: 300, sell: 150, eat: 1, desc: '당근 타임에 먹어요' }, // 사는 값이 파는 값의 두 배라 되팔아도 남지 않는다
-  superCarrot: { name: '슈퍼킹왕짱당근', icon: '🥕', buy: 3500, eat: 1, desc: '30분 동안 걷는 속도 2배. 송아지는 두 발로 걸어요' }, calfFeed: { name: '당근사료', icon: '🍪', buy: 100, feed: 1, desc: '송아지에게 20분마다 하나씩' }, // 둘 다 되팔 수 없다
+  superCarrot: { name: '슈퍼킹왕짱당근', icon: '👑', buy: 3500, eat: 1, desc: '30분 동안 걷는 속도 2배. 송아지는 두 발로 걸어요' }, calfFeed: { name: '당근사료', icon: '🍪', buy: 100, feed: 1, desc: '송아지에게 20분마다 하나씩' }, // 둘 다 되팔 수 없다
   strawberry: { name: '딸기', icon: '🍓', sell: 180, eat: 1 }, pumpkin: { name: '호박', icon: '🎃', sell: 2400 },
   apple: { name: '사과', icon: '🍎', sell: 120, eat: 1 }, acorn: { name: '도토리', icon: '🌰', sell: 80 }, clover: { name: '네잎클로버', icon: '🍀', sell: 600 },
   adSkip: { name: '광고 건너뛰기 쿠폰', icon: '🎟️', desc: '달력에서 광고 없이 날짜를 넘어가요' },
