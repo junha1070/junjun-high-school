@@ -1,9 +1,10 @@
 // ───────────────────────── 당근 타임 · 보건실 · 만들기 · 송아지 사료 · 돈 빌리기 · 자전거 ─────────────────────────
 /* 정한 값은 모두 여기에 있다 (시간은 초. 게임하는 동안만 줄고 대화·컷신·이동 중에는 멈춘다)
    every·limit: 당근 타임 간격과 제한시간  fee: 보건실 이용비  debtMax: 외상은 여기까지만 쌓인다
+   alarm: 당근 타임이 이만큼 남으면 화면 위 가운데에 큰 알림이 뜬다
    super: 슈퍼킹왕짱당근 효과  walk: 그때 걷는 속도  calf: 송아지가 다시 배고파지는 시간  slow: 시무룩한 송아지의 최고 속도
    bike: 대여 시간  rent: 대여료  ride·rideSuper: 자전거 속도  idle: 이만큼 아무것도 누르지 않으면 자리를 비운 것으로 보고 멈춤 */
-const RULE = { every: 600, limit: 300, fee: 5000, debtMax: 10000, super: 1800, walk: 2, calf: 1200, slow: 1.5, bike: 600, rent: 1000, ride: 1.5, rideSuper: 3, idle: 120 };
+const RULE = { every: 600, limit: 300, alarm: 60, fee: 5000, debtMax: 10000, super: 1800, walk: 2, calf: 1200, slow: 1.5, bike: 600, rent: 1000, ride: 1.5, rideSuper: 3, idle: 120 };
 const RECIPES = [{ make: 'superCarrot', n: 1, from: 'carrot', use: 10 }, { make: 'calfFeed', n: 20, from: 'carrot', use: 5 }];
 /* 돈 빌리기: 가진 돈이 under원보다 적을 때, 친구마다 따로. give: 친밀도 구간마다 [이만큼부터, 빌려주는 돈]
    free: 이 친밀도부터는 하루에 한 번 gift원을 그냥 받을 수도 있다  few: 친밀도 40 미만인 친구는 이보다 적을 때만 부탁할 수 있다
@@ -69,10 +70,18 @@ const NEED = (() => {
   // 날이 바뀔 때마다 갚을 날을 살핀다. 꾼날이 0이면 이미 늦어서 친밀도가 내려간 돈이다
   const quiet = {}; let dueDay = 0; function due() { const t = ST.day ? ST.day.n : 0, d = N(); if (!t || t === dueDay) return; dueDay = t; for (const id in d.꾼) { if (gone(id)) { delete d.꾼[id]; delete d.꾼날[id]; continue; } if (d.꾼날[id] === undefined) d.꾼날[id] = t; /* 예전에 빌린 돈은 오늘부터 센다 */ const w = d.꾼날[id]; if (!w) continue; const left = w + BORROW.days - t, nm = PEOPLE[id].name; if (left < 0) { d.꾼날[id] = 0; STORY.like(id, BORROW.late); tell(`${nm}에게 빌린 ${won(d.꾼[id])}을 제때 갚지 못했어요. 친밀도 ${BORROW.late}`); } else if (left <= 1) tell(`${nm}에게 빌린 ${won(d.꾼[id])}을 ${left ? '내일' : '오늘'}까지 갚아야 해요.`); } save(); }
 
+  // ── 당근 타임이 얼마 남지 않았을 때: 먹을 때까지 남아 있는 큰 알림 ──
+  const howGet = () => tell('당근자판기에서 300원에 사거나, 텃밭에 씨앗을 심어 보세요. 돈이 없으면 사과를 따서 팔거나 친구에게 빌릴 수 있어요.'); let rang = false;
+  function alarm(on) {
+    const n = N(), box = $('hungry'), low = on && n.땡 > 0 && n.땡 <= RULE.alarm, show = low && !UI.locked && !G.busy && !busy; if (!low) rang = false; if (box.hidden === show) box.hidden = !show; if (!show) return;
+    const [t, p, b] = box.children, k = snack(), P = k ? '당근을 먹지 않으면 쓰러져요!' : '당근이 없어요! 얼른 구해 주세요.', B = k ? '당근 먹기' : '당근 구하기'; t.lastChild.textContent = mm(n.땡); if (p.textContent !== P) p.textContent = P; if (b.textContent !== B) b.textContent = B;
+    b.onclick = () => { if (UI.locked || G.busy) return; AU.sfx('tap'); b.blur(); snack() ? feedMe() : howGet(); }; if (!rang) { rang = true; AU.sfx('chime'); }
+  }
+
   // ── 화면 왼쪽의 남은 시간 ──
   function hud(force) {
-    const box = $('needs'), n = N(), on = !!G.zone && !G.zone.studio && !G.demo && !!ST.nick, L = []; if (on) {
-      if (n.땡 > 0) L.push(['now', `당근 타임 ${mm(n.땡)}`, snack() ? '당근 먹기' : '당근 구하기', snack() ? feedMe : () => tell('당근자판기에서 300원에 사거나, 텃밭에 씨앗을 심어 보세요. 돈이 없으면 사과를 따서 팔거나 친구에게 빌릴 수 있어요.')]);
+    const box = $('needs'), n = N(), on = !!G.zone && !G.zone.studio && !G.demo && !!ST.nick, L = []; alarm(on); if (on) {
+      if (n.땡 > 0) L.push(['now', `당근 타임 ${mm(n.땡)}`, snack() ? '당근 먹기' : '당근 구하기', snack() ? feedMe : howGet]);
       if (sad()) L.push(['now', `${josa(pet(), '이', '가')} 배고파요`, has('calfFeed') ? '사료 주기' : '사료 구하기', () => has('calfFeed') ? WORK.feed('calfFeed') : tell('가방의 만들기에서 당근 5개로 사료 20개를 만들거나, 상점에서 살 수 있어요.')]);
       if (n.자 > 0) L.push(['', `자전거 ${mm(n.자)}`, outside() ? riding ? '내리기' : '타기' : '', () => riding ? getOff() : ride()]); if (n.힘 > 0) L.push(['', `슈퍼당근 힘 ${mm(n.힘)}`]); if (n.송힘 > 0) L.push(['', `두 발 ${pet()} ${mm(n.송힘)}`]); if (n.빚 > 0) L.push(['', `보건실 외상 ${won(n.빚)}`]); }
     const s = L.map(l => l[0] + l[1].replace(/\d+:\d\d/, '') + (l[2] || '')).join('|'); if (s !== sig || force) { sig = s; box.textContent = ''; for (const [c, t, b, f] of L) { const e = document.createElement('div'); e.className = 'need ' + c; const q = document.createElement('span'); q.textContent = t; e.append(q); if (b) { const w = document.createElement('button'); w.className = 'mini'; w.textContent = b; w.onclick = () => { if (UI.locked || G.busy) return; AU.sfx('tap'); f(); w.blur(); }; e.append(w); } box.append(e); } } else L.forEach((l, i) => { box.children[i].firstChild.textContent = l[1]; });
