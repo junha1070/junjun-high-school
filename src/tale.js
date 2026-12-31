@@ -3,15 +3,15 @@
    ST.tale = { carrots 지금까지 거둔 당근 수, press 기사(0 전 · 1 사진 찍음 · 2 신문 읽음 · 3 상장 받음), photo 찍은 사진,
      gone { 떠난 사람: 1 }, ex { 헤어진 연인: 1 }, hi { 연인: 먼저 메시지를 보낸 Day }, dsAt 동스청이 떠난 Day, dsLove 사귀다가 떠났음, lala (0 전 · 1 고민을 들음 · 2 절교 · 3 화해), lalaAt 싸운 때,
      nj 훈남준 { k: 0 평소 · 1 경고받음 · 2 생각할 시간 · 3 헤어짐, at 경고받은 때, left 남은 초, n 헤어진 뒤 말을 건 횟수 },
-     roof 옥상으로 불려 감, joo 공주희와 크게 싸운 상태, theft 도난사건 첫날의 진행, grad 졸업함 }
+     roof 옥상으로 불려 감, joo 공주희와 크게 싸운 상태, theft 도난사건 그날의 진행, found 찾기에서 이미 살펴본 자리, grad 졸업함 }
    '때'는 { d: 실제 날짜(새벽 4시 기준), n: Day }. 둘 중 하나라도 지나면 하루가 지난 것으로 본다. 숫자는 RULES만 고치면 된다 */
 const TALE = (() => {
-  const RULES = { carrots: 35, carrotHint: 20, pressDay: 3, /* 기자는 Day 3부터 온다 */ /* 35개를 거두면 이야기에서는 100개를 뽑은 것으로 나온다 */ roofBack: 15, lalaWait: 30, breakAt: 50, think: 5 * 60, cling: 5, gap: 20, afterRead: 12 };
+  const RULES = { carrots: 50, carrotHint: 30, pressDay: 3, /* 기자는 Day 3부터 온다 */ /* 딸기와 호박은 세지 않는다. 50개를 거두면 이야기에서는 100개를 뽑은 것으로 나온다 */ roofBack: 15, lalaWait: 30, breakAt: 50, think: 5 * 60, cling: 5, gap: 20, afterRead: 12 };
   const S = id => ST.npc[id], save = () => SAVE.store(ST), tell = t => NET.toast(t), stamp = () => ({ d: KST.date(), n: ST.day ? ST.day.n : 1 }), later = t => !!t && (KST.date() > t.d || !!ST.day && ST.day.n > t.n), like = (id, d) => STORY.like(id, d), T = () => ST.tale || (ST.tale = fix(null));
   function fix(v, s) {
     const o = v && typeof v === 'object' ? v : {}, I = (x, m) => Number.isInteger(x) && x >= 0 && x <= m ? x : 0, A = t => t && Number.isInteger(t.d) && Number.isInteger(t.n) ? { d: t.d, n: t.n } : null, n = o.nj && typeof o.nj === 'object' ? o.nj : {}, g = {}; for (const k of ['eunjeun', 'gwakdol', 'dongs']) if (o.gone && o.gone[k]) g[k] = 1;
     const two = q => { const r = {}; for (const k of ROMANCE) if (q && Number.isInteger(q[k]) && q[k] > 0) r[k] = q[k]; return r; };
-    return { ex: two(o.ex), hi: two(o.hi), dsAt: I(o.dsAt, 100) || (g.dongs ? Math.max(1, (s && s.day ? s.day.n : 1) - 3) : 0), dsLove: o.dsLove ? 1 : 0, carrots: I(o.carrots, 1e9), press: I(o.press, 3), photo: typeof o.photo === 'string' && /^data:image\/jpeg;base64,[\w+/=]+$/.test(o.photo) && o.photo.length < 4e5 ? o.photo : '', gone: g, lala: I(o.lala, 3), lalaAt: A(o.lalaAt), nj: { k: I(n.k, 3), at: A(n.at), left: n.left > 0 && n.left <= RULES.think ? n.left : 0, n: I(n.n, 99) }, roof: o.roof ? 1 : 0, joo: o.joo ? 1 : 0, theft: I(o.theft, 3), grad: o.grad ? 1 : 0 };
+    return { ex: two(o.ex), hi: two(o.hi), dsAt: I(o.dsAt, 100) || (g.dongs ? Math.max(1, (s && s.day ? s.day.n : 1) - 3) : 0), dsLove: o.dsLove ? 1 : 0, carrots: I(o.carrots, 1e9), press: I(o.press, 3), photo: typeof o.photo === 'string' && /^data:image\/jpeg;base64,[\w+/=]+$/.test(o.photo) && o.photo.length < 4e5 ? o.photo : '', gone: g, lala: I(o.lala, 3), lalaAt: A(o.lalaAt), nj: { k: I(n.k, 3), at: A(n.at), left: n.left > 0 && n.left <= RULES.think ? n.left : 0, n: I(n.n, 99) }, roof: o.roof ? 1 : 0, joo: o.joo ? 1 : 0, theft: I(o.theft, 9), found: I(o.found, 127), grad: o.grad ? 1 : 0 };
   }
   // 학교를 떠난다: 화면 · 메신저 · 퀘스트 · 부탁 · 약속에서 모두 뺀다
   function vanish(id) { const n = G.npcs.find(a => a.id === id); if (!n) return; n.rig.root.removeFromParent(); n.home = null; G.npcs = G.npcs.filter(a => a !== n); G.agents = G.agents.filter(a => a !== n); }
@@ -40,7 +40,7 @@ const TALE = (() => {
   ];
   const free = () => !G.demo && G.zone && !G.zone.studio && !UI.locked && !G.busy && !STORY.running && !BOND.busy && !BOND.stroll && !DAY.busy && !NEED.busy && !SHOWS.on && !CINE.on && !WORK.carrying && ST.flags.namjun === 2 && ST.day;
   async function fire(k) { DAY.hold(true); rest = RULES.gap; try { await STORYS[k](); } catch (e) { console.error(e); window.errs && errs.push(k + ': ' + (e.stack || e)); rest = 120; } finally { DAY.hold(false); save(); WORK.goal(); WORK.redraw(); } }
-  const stolen = () => DAY.step('theft') > 0 && !DAY.done('theft'); // 베이스가 없는 동안에는 등에 메지 않고, 공연도 쉰다
+  const stolen = () => !!ST.day && ST.day.n >= 40 && !DAY.done('theft'); // 베이스가 없는 동안에는 등에 메지 않고, 공연도 쉰다
   function tick(dt) {
     if (!ST.day || G.demo || !G.zone || G.zone.studio) return; if ((sec += dt) < .5) return; const d = sec; sec = 0; const t = T(), e = G.npcs.find(n => n.id === 'eunjeun'); if (e && !e.perf && e.rig.X && e.rig.X.gear && !(e.gear && e.gear.bass && e.gear.bass.visible)) e.rig.X.gear.visible = !stolen(); if (UI.locked || G.busy) return;
     if (t.nj.k === 2 && t.nj.left > 0) { t.nj.left = Math.max(0, t.nj.left - d); if (Math.floor(t.nj.left / 10) !== Math.floor((t.nj.left + d) / 10)) save(); } if (S('lala').친밀도 >= 100 && !t.lala) lalaSec += d;
@@ -50,25 +50,39 @@ const TALE = (() => {
   const goal = () => { const t = ST.tale; return HUNT.goal || (!t ? '' : t.roof ? '지금 당장 본관 옥상으로 가기 (본관 3층 시계탑 홀의 나선계단)' : t.press === 1 && G.zone && G.zone.id === 'campus' ? '학교 마당에 뿌려진 신문 읽어 보기' : ''); };
   function entered(id) { if (id === 'roof' && T().roof && !CINE.on) setTimeout(() => { if (free() && T().roof) fire('roof'); }, 500); }
   // ── 구역에 뿌려진 신문 ──
-  function sheets(z, list) { // 접히거나 펼쳐진 신문 여러 장
-    const g = new THREE.Group(), b = new Batch(MATS()), mat = imgMat('newsheet', 370, 300, (c, w, h) => { c.fillStyle = '#efe8d8'; c.fillRect(0, 0, w, h); c.fillStyle = '#df7122'; c.fillRect(18, 20, w - 36, 22); c.fillStyle = '#35302a'; c.fillRect(18, 52, w * .72, 13); c.fillRect(18, 71, w * .5, 9); c.fillStyle = '#a9a69c'; c.fillRect(18, 92, 152, 98); c.fillStyle = 'rgba(70,66,58,.55)'; for (let i = 0; i < 24; i++) { c.fillRect(182, 94 + i * 8.2, 78, 3); c.fillRect(270, 94 + i * 8.2, 80, 3); if (i > 12) c.fillRect(18, 94 + i * 8.2, 152, 3); } });
-    list.forEach(([x, y, r], i) => { const Y = z.ground(0, x, y); b.push(x, Y + .03 + (i % 3) * .004, y, r); b.add('clay', rbox(.74, .012, .6, .004), [0, 0, 0], { r: [.02, 0, i % 2 ? .035 : -.03], c: 0xefe8d8 }); if (i % 4 === 1) b.add('clay', rbox(.72, .01, .58, .004), [.09, .012, .05], { r: [0, .3, .03], c: 0xe2d8c4 }); b.pop(); const m = imgPlane(g, mat, [x, Y + .041 + (i % 3) * .004, y], .72, .585, [-HP, 0, r]); m.rotation.set(-HP, 0, r); m.renderOrder = 1; m.receiveShadow = true; if (i % 5 === 3) { b.add('clay', sph(9), [x + .5, Y + .1, y + .3], { s: [.12, .1, .11], r: [i, i, 0], c: 0xe9e1cf }); b.add('clay', sph(7), [x + .56, Y + .13, y + .27], { s: [.07, .08, .07], c: 0xdcd2bd }); } });
+  function sheets(z, list, page) { // 접히거나 펼쳐진 신문 여러 장
+    const g = new THREE.Group(), b = new Batch(MATS()), o = new THREE.Object3D(), mat = page || imgMat('newsheet', 370, 300, (c, w, h) => { c.fillStyle = '#efe8d8'; c.fillRect(0, 0, w, h); c.fillStyle = '#df7122'; c.fillRect(18, 20, w - 36, 22); c.fillStyle = '#35302a'; c.fillRect(18, 52, w * .72, 13); c.fillRect(18, 71, w * .5, 9); c.fillStyle = '#a9a69c'; c.fillRect(18, 92, 152, 98); c.fillStyle = 'rgba(70,66,58,.55)'; for (let i = 0; i < 24; i++) { c.fillRect(182, 94 + i * 8.2, 78, 3); c.fillRect(270, 94 + i * 8.2, 80, 3); if (i > 12) c.fillRect(18, 94 + i * 8.2, 152, 3); } });
+    const im = new THREE.InstancedMesh(white(new THREE.PlaneGeometry(.72, .585)), mat, list.length); im.renderOrder = 1; im.receiveShadow = true; im.frustumCulled = false; g.add(im);
+    list.forEach(([x, y, r], i) => { const Y = z.ground(0, x, y); b.push(x, Y + .03 + (i % 3) * .004, y, r); b.add('clay', rbox(.74, .012, .6, .004), [0, 0, 0], { r: [.02, 0, i % 2 ? .035 : -.03], c: 0xefe8d8 }); if (i % 4 === 1) b.add('clay', rbox(.72, .01, .58, .004), [.09, .012, .05], { r: [0, .3, .03], c: 0xe2d8c4 }); b.pop(); o.position.set(x, Y + .041 + (i % 3) * .004, y); o.rotation.set(-HP, 0, r); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (i % 5 === 3) { b.add('clay', sph(9), [x + .5, Y + .1, y + .3], { s: [.12, .1, .11], r: [i, i, 0], c: 0xe9e1cf }); b.add('clay', sph(7), [x + .56, Y + .13, y + .27], { s: [.07, .08, .07], c: 0xdcd2bd }); } });
     b.build(g); z.scene.add(g); return g;
   }
   let papers = null; const scatter = (z, x, y, n, R0 = 5) => { const l = []; for (let i = 0; l.length < n && i < n * 14; i++) { const a = i * 2.4, r = .7 + R0 * Math.sqrt(i / (n * 3)), p = [x + Math.cos(a) * r, y + Math.sin(a) * r, i * 1.7]; if ((z.navs[0].sdf(p[0], p[1]) > .3) && l.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) > .7)) l.push(p); } return l; };
-  function zone(z) { // 당근 기사: 읽을 때까지 학교 마당에 신문이 깔려 있다
+  function zone(z) { THEFT.zone(z); // 당근 기사: 읽을 때까지 학교 마당에 신문이 깔려 있다
     if (papers) { papers.g.removeFromParent(); papers.z.triggers = papers.z.triggers.filter(t => t.id !== 'news'); papers = null; } if (z.id !== 'campus' || G.demo || T().press !== 1 || CINE.on) return; const l = [...scatter(z, -8, 30, 9, 4), ...scatter(z, -5, 12, 14, 6), ...scatter(z, 2, -5, 8, 4)]; papers = { z, g: sheets(z, l) };
     const near = () => l.reduce((b, p) => { const d = Math.hypot(p[0] - player.x, p[1] - player.z); return d < b[0] ? [d, p] : b; }, [1e9, l[0]])[1]; z.triggers.push({ get x() { return near()[0]; }, get z() { return near()[1]; }, r: .8, lv: 0, id: 'news', dyn: () => '신문 읽기', ok: () => T().press === 1 && !CINE.on, act: () => fire('read') });
   }
   return { stolen, RULES, T, S, fix, stamp, later, like, leave, vanish, cold, safe, status, before, tick, harvest, goal, entered, zone, sheets, scatter, fire, free, get waiting() { return QUEUE.filter(q => q[1]()).map(q => q[0]); }, hurry() { rest = 0; lalaSec = Math.max(lalaSec, S('lala').친밀도 >= 100 ? RULES.lalaWait : 0); if (T().nj.k === 2) T().nj.left = 0; } };
 })();
 
-// ── 직접 돌아다니며 찾기: 구역에 표시를 놓고, 진짜를 찾을 때까지 기다린다. 구역을 나가면 false ──
-const HUNT = { goal: '',
-  marker(z, x, y, h = 0) { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: 0xffd35a, transparent: true, opacity: .9, depthWrite: false }), r = new THREE.Mesh(new THREE.RingGeometry(.34, .44, 32).rotateX(-HP), m), s = new THREE.Mesh(new THREE.OctahedronGeometry(.13), new THREE.MeshBasicMaterial({ color: 0xffb02e })); r.position.y = .05; s.position.y = 1.15 + h; s.scale.y = 1.5; g.add(r, s); g.position.set(x, z.ground(0, x, y), y); z.scene.add(g); return { g, tick: t => { s.position.y = 1.15 + h + Math.sin(t * 3) * .07; s.rotation.y = t * 2; r.scale.setScalar(1 + Math.sin(t * 3) * .08); } }; },
-  // spots: [{ x, z, text: '살펴보기 글', act: async () => 참이면 찾은 것 }]
-  async run(goal, spots) { const z = G.zone, id = 'hunt' + Math.random(), M = spots.map(s => { const [x, y] = FRIEND.freeSpot(z, player.lv, s.x, s.z, .32); const q = HUNT.marker(z, x, y, s.h); if (s.make) { const b = new Batch(MATS()), g = new THREE.Group(); s.make(b); b.build(g); q.g.add(g); } return { ...q, s, x, z: y, done: 0 }; }); let found = 0, busy = 0; HUNT.goal = goal; STORY.goals(); for (const m of M) z.triggers.push({ x: m.x, z: m.z, r: 1, lv: player.lv, id, dyn: () => m.s.text, ok: () => !busy && !m.done, act: async () => { busy = 1; try { if (await m.s.act(m)) found = 1; m.done = 1; m.g.visible = false; } finally { busy = 0; } } });
-    try { while (!found && G.zone === z) { M.forEach(m => m.tick(U.time.value)); await wait(40); } return !!found; } finally { z.triggers = z.triggers.filter(t => t.id !== id); M.forEach(m => m.g.removeFromParent()); HUNT.goal = ''; STORY.goals(); } } };
+// ── 직접 돌아다니며 찾기: 반짝이(✨)만 띄우고, 진짜를 need개 찾을 때까지 기다린다. 구역을 나가면 false ──
+/* spots: [{ x, z, lv, text: '살펴보기 글', act: async () => 진짜면 1, make: 바닥에 놓을 것, bare: 반짝이 없이, near: [[x, z]…] 여러 자리 가운데 가까운 곳 }]
+   o: { need 찾아야 하는 진짜 수, save 살펴본 자리를 저장, who: [사람, act] 그 사람에게 말을 걸면 진행, lines: 사람 => 찾는 동안 하는 말 } */
+const HUNT = { goal: '', lost: '', who: null, lines: null,
+  star() { return HUNT.m || (HUNT.m = (() => { let m; const t = tex(canvas(128, 128, g => EMO.draw(g, '✨', 64, 64, 120, () => { t.needsUpdate = true; }))); return m = new THREE.SpriteMaterial({ map: t, transparent: true, toneMapped: false, depthWrite: false }); })()); },
+  marker(z, x, y, lv, bare) { const g = new THREE.Group(), s = new THREE.Sprite(HUNT.star()), f = Math.random() * 6; s.visible = !bare; g.add(s); g.position.set(x, z.ground(lv, x, y), y); z.scene.add(g); return { g, tick: t => { const k = .36 + .1 * Math.sin(t * 3.4 + f); s.scale.set(k, k, 1); s.position.y = .5 + Math.sin(t * 2.1 + f) * .05; } }; },
+  // 다른 자리와 1m 넘게 떨어진, 걸어갈 수 있는 가장 가까운 곳
+  at(z, lv, x, y, used) { const N = z.navs[lv] || z.navs[0]; let b = null, bd = 1e9; for (const p of N.reach) { const d = Math.hypot(p[0] - x, p[1] - y); if (d < bd && N.sdf(p[0], p[1]) > .32 && !used.some(q => q[2] === lv && Math.hypot(q[0] - p[0], q[1] - p[1]) < 1.1) && !z.triggers.some(t => t.auto && (t.lv || 0) === lv && Math.hypot(t.x - p[0], t.z - p[1]) < 1.6)) { bd = d; b = p; } } return b || [x, y]; },
+  // 찾는 동안 친구에게 말을 걸었을 때
+  async meet(n) { if (!HUNT.goal || UI.locked) return; const w = HUNT.who; if (w && w[0] === n.id) return w[1](); const t = HUNT.lines && HUNT.lines(n.id); if (!t) return; n.talk = n.face = true; n.vx = n.vz = 0; turnTo(player, n); try { await UI.say(PEOPLE[n.id].name, BOND.fill(t)); } finally { n.talk = n.face = false; } },
+  async run(goal, spots, o = {}) {
+    const z = G.zone, id = 'hunt' + Math.random(), need = o.need || 1, T = TALE.T(), used = []; let found = 0, busy = 0;
+    const M = spots.map((s, i) => { const lv = s.lv === undefined ? player.lv : s.lv, [x, y] = s.near ? [0, 0] : HUNT.at(z, lv, s.x, s.z, used); used.push([x, y, lv]); const q = HUNT.marker(z, x, y, lv, s.bare); if (s.make) { const b = new Batch(MATS()), g = new THREE.Group(); s.make(b); b.build(g); q.g.add(g); } const done = o.save && T.found >> i & 1; if (done && s.real) found++; return { ...q, s, i, x, z: y, lv, done }; });
+    const show = () => { HUNT.goal = goal + (need > 1 ? ` (${found} / ${need})` : ''); STORY.goals(); }, near = m => m.s.near.reduce((b, p) => { const d = Math.hypot(p[0] - player.x, p[1] - player.z); return d < b[0] ? [d, p] : b; }, [1e9, m.s.near[0]])[1]; show();
+    for (const m of M) z.triggers.push({ get x() { return m.s.near ? near(m)[0] : m.x; }, get z() { return m.s.near ? near(m)[1] : m.z; }, r: m.s.near ? .8 : 1, lv: m.lv, id: id + m.i, dyn: () => m.s.text, ok: () => !busy && !m.done, act: async () => { busy = 1; try { if (NEED.riding) NEED.getOff(1); if (!m.s.near) POSE.play(player, 9); if (await m.s.act(m)) { found++; if (need > 1) NET.toast(`단서를 찾았어요! (${found} / ${need})`); } m.done = 1; if (o.save) { T.found |= 1 << m.i; SAVE.store(ST); } show(); } finally { busy = 0; } } });
+    if (o.who) HUNT.who = [o.who, () => { found = need; }]; HUNT.lines = o.lines || null;
+    try { while (found < need && G.zone === z) { for (const m of M) { m.g.visible = !m.done && m.lv === player.lv; m.tick(U.time.value); } await wait(40); } const ok = found >= need; if (!ok) HUNT.lost = z.id; else if (o.save) { while (busy) await wait(40); T.found = 0; SAVE.store(ST); } return ok; }
+    finally { z.triggers = z.triggers.filter(t => !String(t.id).startsWith(id)); M.forEach(m => { m.g.removeFromParent(); m.g.traverse(e => { if (e.isMesh && e.geometry) e.geometry.dispose(); }); }); HUNT.goal = ''; HUNT.who = HUNT.lines = null; STORY.goals(); }
+  } };
 
 // ───────────────────────── 조건 사건의 대본 ─────────────────────────
 const STORYS = (() => {

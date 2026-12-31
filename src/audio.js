@@ -19,6 +19,7 @@ const AU = (() => {
     춤_7: { v: .34, s: .2, b: 137, k: 'groove', t: 5, m: .6, once: 1 }, 춤_8: { v: .34, s: .05, b: 137, k: 'groove', t: -2, m: .3, once: 1 },
     공연_김민경: { v: .5, b: 114, k: 'groove', t: 0, m: .5, once: 1 }, 공연_동스청: { v: .48, b: 120, k: 'groove', t: 4, m: .7, once: 1 }, 공연_고은진: { v: .5, b: 118, k: 'groove', t: -5, m: .15, once: 1 }, 공연_길보경: { v: .5, b: 68, k: 'waltz', t: 2, m: .9, once: 1 }, 공연_장희주: { v: .5, b: 84, k: 'sax', once: 1 },
     공연_김민경_2: { v: .5, b: 125, k: 'song', once: 1 }, 공연_김민경_3: { v: .5, b: 100, k: 'song', once: 1 }, 공연_동스청_2: { v: .48, b: 105, k: 'song', once: 1 }, 공연_동스청_3: { v: .48, b: 130, k: 'song', once: 1 }, 공연_고은진_2: { v: .5, b: 90, k: 'song', once: 1 }, 공연_고은진_3: { v: .42, b: 150, k: 'song', once: 1 },
+    공연_장주연: { v: .5, b: 110, k: 'waltz', t: 0, m: .8, once: 1 }, 공연_장주연_2: { v: .48, b: 130, k: 'bounce', t: 0, m: .8, once: 1 }, 아코디언_1: { v: .4, b: 160, k: 'waltz', t: 3, m: .8, once: 1 }, 아코디언_2: { v: .4, b: 120, k: 'bounce', t: 3, m: .8, once: 1 },
     공연_길보경_2: { v: .5, b: 95, k: 'song', once: 1 }, 공연_길보경_3: { v: .5, b: 75, k: 'song', once: 1 }, 공연_장희주_2: { v: .5, b: 124, k: 'bossa', once: 1 }, 공연_장희주_3: { v: .5, b: 152, k: 'swing', once: 1 },
   };
   const CH = {}, SEAM = 2.4; let bgm = '', act = null, duck = 1, seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;

@@ -2,20 +2,21 @@
 /* 중요 사건 (날짜와 조건은 여기만 고치면 된다)
    day~to : 일어나는 날. to가 있으면 그 기간    each : 기간 안에서 날마다 한 단계씩 끝내야 함    n : 끝내기까지의 단계 수
    need   : [친구, 친밀도] 채워야 시작된다        want : 채우면 더 좋은 결과가 나온다(시작은 막지 않음)
+   그날이 되면(친밀도가 필요하면 채우는 순간) 저절로 시작한다. pick: 직접 골라서 시작하는 사건
    이야기는 DAY.play[id] = async 단계 => {} 로 끼운다. 없으면 임시 안내가 나온다 */
 const EVENTS = [
   { id: 'enter', day: 1, t: '입학', hint: '새 교복, 낯선 교문. 누군가 뒤에서 몰래 따라오는 것 같다…?', tip: '학교 정문으로 들어가 훈남준의 안내를 받으세요.' },
   { id: 'dong', day: 10, t: '낯선 유학생', hint: '학교에 처음 듣는 말소리가 들려온다. 무슨 뜻일까?' },
-  { id: 'sports', day: 20, to: 29, n: 3, t: '체육대회', hint: '운동장에 만국기가 걸렸다. 달리고, 던지고, 나르고!', tip: '기간 안에 아무 때나 세 종목을 끝내세요.', steps: ['이어달리기', '박 터뜨리기', '당근 나르기'] },
+  { id: 'sports', day: 20, to: 29, n: 3, pick: 1, t: '체육대회', hint: '운동장에 만국기가 걸렸다. 달리고, 던지고, 나르고!', tip: '기간 안에 아무 때나 세 종목을 끝내세요.', steps: ['이어달리기', '박 터뜨리기', '당근 나르기'] },
   { id: 'concert', day: 25, t: '고은진 콘서트', hint: '낮고 긴 소리가 무대를 울린다. 친한 사람에게는 특별한 자리가 있다던데.', want: ['eunjeun', 80] },
   { id: 'jealous', day: 38, t: '공주희의 질투', hint: '"요즘 걔랑 친해졌더라?" 거울 속 눈빛이 심상치 않다.', need: ['chaemin', 60] },
-  { id: 'theft', day: 40, to: 45, n: 6, each: 1, t: '3억 베이스 도난사건', hint: '바닥에 신문지가 잔뜩 떨어져 있다. 맨 마지막 줄에 적힌 이름은…?', steps: ['사라진 베이스', '첫 번째 단서', '두 번째 단서', '세 번째 단서', '네 번째 단서', '범인의 정체'] },
-  { id: 'dsDream', day: 52, t: '동스청의 꿈', hint: '밤늦도록 꺼지지 않는 무대 조명. 춤이 멈춘 자리에 낡은 대본 한 권.', need: ['dongs', 70] },
-  { id: 'dsBye', day: 62, t: '바다 건너로', hint: '이른 아침, 바퀴 달린 가방 소리. 누군가 정문 앞에서 기다리고 있다.', need: ['dongs', 80] },
-  { id: 'dsNews', get day() { const t = ST && ST.tale; return !t || !t.dsAt ? ST && ST.day && ST.day.n >= 65 ? 999 : 65 : t.grad ? 65 : Math.max(65, t.dsAt + 3); }, t: '화면 속의 그 사람', hint: '온 학교의 휴대폰에서 같은 목소리가 흘러나온다. 어디선가 들어 본 목소리다.' }, // 떠나고 3 Day 뒤
+  { id: 'theft', day: 40, to: 42, n: 3, each: 1, t: '3억 베이스 도난사건', hint: '바닥에 신문지가 잔뜩 떨어져 있다. 맨 마지막 줄에 적힌 이름은…?', steps: ['신문에 난 내 이름', '밤의 흔적', '범인의 정체'] },
+  { id: 'dsDream', day: 74, t: '길거리 캐스팅 소동', hint: '노을 마을에 수상한 베레모가 나타났다. 자꾸만 우리 뒤를 따라온다…?', need: ['dongs', 70] },
+  { id: 'dsBye', day: 88, t: '바다 건너로', hint: '이른 아침, 바퀴 달린 가방 소리. 누군가 정문 앞에서 기다리고 있다.', need: ['dongs', 80] },
+  { id: 'dsNews', get day() { const t = ST && ST.tale; return !t || !t.dsAt ? ST && ST.day && ST.day.n >= 91 ? 999 : 91 : t.grad ? 91 : Math.max(91, t.dsAt + 3); }, t: '화면 속의 그 사람', hint: '온 학교의 휴대폰에서 알아들을 수 없는 말이 흘러나온다. 그런데 목소리가 낯익다.' }, // 떠나고 3 Day 뒤
   { id: 'boom', day: 70, t: '너트브 스타', hint: '조회수가 멈추지 않는다. 모자를 깊게 쓴 손님이 찾아온다.', need: ['eunjeun', 100] },
   { id: 'farewell', day: 71, t: '마지막 연주', hint: '좋은 소식인데 왜 눈물이 날까. 무대의 불이 켜진다.' },
-  { id: 'interview', day: 86, t: '서울대 당근언어학과 면접', hint: '당근의 말을 알아듣는 사람을 찾는 대학이 있다고 한다.' },
+  { id: 'interview', day: 86, t: '서울대 당근언어학과 면접', hint: '본관 3층 면접실에 낯선 깃발이 걸렸다. 당근의 말을 알아듣는 사람을 찾는다고 한다.' },
   { id: 'ending', day: 100, t: '조기졸업', hint: '전교생이 공연장에 모였다. 상장에는 무슨 말이 적혀 있을까?' },
 ];
 // 일일 퀘스트: 날마다 친구의 작은 사건 1개 (내용은 stories.js). 못 끝내도 아무 일 없이 다음 날 새것으로 바뀐다 (중요 사건과는 관련 없음)
@@ -33,9 +34,9 @@ async function showAd() {
     B[0].onclick = () => fin(true); if (n) B[1].onclick = () => { WORK.give('adSkip', -1, 1); fin(true); }; B[B.length - 1].onclick = () => fin(false); });
 }
 const DAY = (() => {
-  const play = {}, E = id => EVENTS.find(e => e.id === id), D = () => ST.day, tell = t => NET.toast(t), save = () => SAVE.store(ST), fresh = () => ({ n: 1, at: KST.date(), ev: {}, daily: null }), step = e => D().ev[e.id] || 0, total = e => e.n || 1, done = e => step(e) >= total(e), end = e => e.to || e.day;
+  const play = {}, E = id => EVENTS.find(e => e.id === id), D = () => ST.day, tell = t => NET.toast(t), save = () => SAVE.store(ST), fresh = () => ({ v: 2, n: 1, at: KST.date(), ev: {}, daily: null }), step = e => D().ev[e.id] || 0, total = e => e.n || 1, done = e => step(e) >= total(e), end = e => e.to || e.day;
   // 저장 자료 다듬기
-  function fix(v, s) { const F = fresh(), I = (x, m, d) => Number.isInteger(x) && x >= 0 && x <= m ? x : d; if (!v || typeof v !== 'object') { if (s && s.flags && s.flags.namjun === 2) F.ev.enter = 1; return F; } const r = { n: Math.max(1, I(v.n, CAL.last, 1)), at: I(v.at, F.at, F.at), ev: {}, daily: null }; for (const e of EVENTS) { const k = I((v.ev || {})[e.id], total(e), 0); if (k) r.ev[e.id] = k; } if (s && s.tale && s.tale.gone && s.tale.gone.dongs) r.ev.dsDream = r.ev.dsBye = 1; /* 예전 저장: 이미 떠났다 */ const q = v.daily; if (q && q.v === 3 && typeof q.key === 'string' && Array.isArray(q.l)) r.daily = { v: 3, key: q.key, l: q.l.filter(x => x && I(x.i, DAILY.length - 1, -1) >= 0).slice(0, DAILY_N).map(x => ({ i: x.i, n: I(x.n, DAILY[x.i].steps.length, 0), c: I(x.c, 255, 0), got: x.got ? 1 : 0 })) }; return r; }
+  function fix(v, s) { const F = fresh(), I = (x, m, d) => Number.isInteger(x) && x >= 0 && x <= m ? x : d; if (!v || typeof v !== 'object') { if (s && s.flags && s.flags.namjun === 2) F.ev.enter = 1; return F; } const r = { v: 2, n: Math.max(1, I(v.n, CAL.last, 1)), at: I(v.at, F.at, F.at), ev: {}, daily: null }; const O = { ...(v.ev || {}) }; if (v.v !== 2 && O.theft) O.theft = [0, 1, 1, 1, 2, 2, 3][O.theft] || 0; /* 엿새였던 도난사건을 사흘로 */ for (const e of EVENTS) { const k = I(O[e.id], total(e), 0); if (k) r.ev[e.id] = k; } if (s && s.tale && s.tale.gone && s.tale.gone.dongs) r.ev.dsDream = r.ev.dsBye = 1; /* 예전 저장: 이미 떠났다 */ const q = v.daily; if (q && q.v === 3 && typeof q.key === 'string' && Array.isArray(q.l)) r.daily = { v: 3, key: q.key, l: q.l.filter(x => x && I(x.i, DAILY.length - 1, -1) >= 0).slice(0, DAILY_N).map(x => ({ i: x.i, n: I(x.n, DAILY[x.i].steps.length, 0), c: I(x.c, 255, 0), got: x.got ? 1 : 0 })) }; return r; }
   // 이 사건 때문에 d일에서 다음 날로 넘어갈 수 없는가
   const holds = (e, d) => !done(e) && (e.each ? d >= e.day && step(e) < Math.min(d, e.to) - e.day + 1 : end(e) <= d), stuck = d => EVENTS.some(e => holds(e, d));
   const pending = () => EVENTS.filter(e => !done(e) && e.day <= D().n && (!e.each || step(e) < D().n - e.day + 1)), marked = d => EVENTS.filter(e => d >= e.day && d <= end(e)); // 오늘 할 사건 · 달력에 표시할 사건
@@ -56,17 +57,19 @@ const DAY = (() => {
   // ── 사건 진행 ──
   let busy = false; // drop: 떠난 사람과 관련된 오늘의 일일 퀘스트를 뺀다
   const drop = id => { const q = D().daily; if (q) { q.l = q.l.filter(x => x.got || !INCIDENT.folks(DAILY[x.i]).includes(id)); lot(q.l); save(); WORK.redraw('quest'); } };
-  async function run(e) { if (busy || UI.locked || STORY.running || BOND.busy || !pending().includes(e)) return; if (lacks(e)) return tell(`${josa(PEOPLE[e.need[0]].name, '과', '와')}의 친밀도가 ${e.need[1]}이 되면 시작돼요.`); if (e.id === 'enter') return; busy = true; WORK.close(); try { const k = step(e), r = play[e.id] ? await play[e.id](k, e) : await soon(e, k); if (r !== false) finish(e.id); } finally { busy = false; } }
+  async function run(e) { if (busy || UI.locked || STORY.running || BOND.busy || !pending().includes(e)) return; if (lacks(e)) return tell(`${josa(PEOPLE[e.need[0]].name, '과', '와')}의 친밀도가 ${e.need[1]}이 되면 시작돼요.`); if (e.id === 'enter') return; busy = true; WORK.close(); delete off[e.id]; HUNT.lost = ''; try { const k = step(e), r = play[e.id] ? await play[e.id](k, e) : await soon(e, k); if (r !== false) finish(e.id); else off[e.id] = { z: HUNT.lost }; } catch (x) { off[e.id] = { z: '' }; throw x; } finally { busy = false; calm = 0; WORK.redraw(); } }
+  // 저절로 시작: 화면이 조용한 채로 몇 초가 지나면 오늘의 사건을 연다. 도중에 나갔다면 그 장소로 돌아왔을 때 이어진다
+  const CALM = 4, off = {}; let calm = 0; const auto = e => e.id !== 'enter' && !e.pick && !lacks(e); function begins() { const e = pending().find(e => auto(e) && (!off[e.id] || off[e.id].z === G.zone.id)); if (!e || !TALE.free() || NEED.riding || $('modal').style.display === 'grid') { calm = 0; return; } if (++calm >= CALM) { calm = 0; run(e); } }
   const soon = async (e, k) => { await UI.say('', `[${e.t}${e.steps ? ` · ${e.steps[k]}` : ''}] 이 사건의 이야기는 아직 만드는 중이에요.`); return !await UI.say('', '지금은 끝낸 것으로 하고 넘어갈까요?', ['네, 넘어갈게요.', '아니요.']); };
   function finish(id) { const e = E(id); if (!e || done(e)) return; D().ev[id] = step(e) + 1; save(); AU.sfx('ding'); tell(done(e) ? `중요 사건 해결: ${e.t}` : `${e.t} (${step(e)} / ${total(e)})`); WORK.goal(); WORK.redraw(); }
   // ── 일일 퀘스트 ──
   const did = () => { }, claim = () => { }, ready = () => 0; // 사건은 풀리는 순간 바로 보상을 받는다
-  function track() { const e = D() && pending().find(e => e.id !== 'enter'); if (!e) return ''; return lacks(e) ? `${josa(PEOPLE[e.need[0]].name, '과', '와')} 친밀도 ${e.need[1]} 만들기 (${ST.npc[e.need[0]].친밀도})` : `오늘의 사건: ${e.t} (퀘스트에서 시작)`; }
+  function track() { const e = D() && pending().find(e => e.id !== 'enter'); if (!e) return ''; return lacks(e) ? `${josa(PEOPLE[e.need[0]].name, '과', '와')} 친밀도 ${e.need[1]} 만들기 (${ST.npc[e.need[0]].친밀도})` : e.pick ? `오늘의 사건: ${e.t} (퀘스트에서 시작)` : off[e.id] ? `하던 사건: ${e.t} (${off[e.id].z ? '그 장소로 돌아가거나 ' : ''}퀘스트에서 이어서 하기)` : `오늘의 사건: ${e.t}`; }
   function draw(b, el, btn) { // 퀘스트 창의 윗부분
     const card = (t, p, s, cls = '') => { const r = el('div', 'item ' + cls); r.append(el('b', '', t)); if (p) r.append(el('p', '', p)); if (s) r.append(el('small', '', s)); b.append(r); return r; }, bar = (r, v) => { const g = el('div', 'bar'), i = el('i'); i.style.width = Math.min(100, v * 100) + '%'; g.append(i); r.append(g); }, act = (r, t, f) => { const w = el('div', 'row'); w.append(btn(t, f, 'btn')); r.append(w); };
-    const P = pending(); if (P.length) b.append(el('h3', '', '중요 사건')); for (const e of P) { const r = card(e.t, e.tip || e.hint, e.n ? `${e.each ? e.steps[step(e)] : '끝낸 종목'} · ${step(e)} / ${e.n}` : '끝내야 다음 날로 넘어가요', 'big'); if (e.id !== 'enter' && !lacks(e)) act(r, e.n && !e.each ? `${e.steps[step(e)]} 시작하기` : '사건 시작하기', () => run(e)); }
+    const P = pending(); if (P.length) b.append(el('h3', '', '중요 사건')); for (const e of P) { const r = card(e.t, e.tip || e.hint, e.n ? `${e.each ? e.steps[step(e)] : '끝낸 종목'} · ${step(e)} / ${e.n}` : '끝내야 다음 날로 넘어가요', 'big'); if (e.id !== 'enter' && !lacks(e)) { if (e.pick) act(r, `${e.steps[step(e)]} 시작하기`, () => run(e)); else if (off[e.id]) act(r, '이어서 하기', () => run(e)); else r.append(el('small', '', '곧 저절로 시작돼요.')); } }
     b.append(el('h3', '', '오늘의 작은 사건')); const q = prep(); if (q) { const r = card(`📌 ${josa(PEOPLE[q.k].name, '과', '와')} 친밀도 ${q.v} 만들기`, q.must ? '다음 중요 사건이 시작되려면 필요해요.' : '채우면 다음 중요 사건에서 좋은 일이 생겨요.', `지금 ${q.now} / ${q.v}`, 'pin'); bar(r, q.now / q.v); }
-    for (const x of D().daily ? D().daily.l : []) { const d = DAILY[x.i], fin = INCIDENT.done(x), r = card((fin ? '✅ ' : '') + d.t, fin ? '해결했어요! 보상도 받았어요.' : `👉 ${INCIDENT.step(x).do}`, fin ? '' : `${INCIDENT.where(x)} · 보상 ${won(d.pay)}, ${PEOPLE[d.by].name} 친밀도 +${STORY_LIKE}`, fin ? '' : 'fin'); bar(r, x.n / INCIDENT.total(x)); } b.append(el('p', '', '친구에게 말을 걸면 사건이 시작돼요. 다른 친구들도 단서를 들려줘요. 새벽 4시에 새로 바뀌어요.')); b.append(el('h3', '', '퀘스트'));
+    for (const x of D().daily ? D().daily.l : []) { const d = DAILY[x.i], fin = INCIDENT.done(x), r = card((fin ? '✅ ' : '') + d.t, fin ? '해결했어요! 보상도 받았어요.' : `👉 ${INCIDENT.step(x).do}`, fin ? '' : `${INCIDENT.where(x)} · 보상 ${won(d.pay)}, ${PEOPLE[d.by].name} 친밀도 +${boost(d.by, STORY_LIKE, 'favor')}`, fin ? '' : 'fin'); bar(r, x.n / INCIDENT.total(x)); } b.append(el('p', '', '친구에게 말을 걸면 사건이 시작돼요. 다른 친구들도 단서를 들려줘요. 새벽 4시에 새로 바뀌어요.')); b.append(el('h3', '', '퀘스트'));
   }
   // ── 달력 ──
   function paint(c, m) { // 달력 그림과 같은 종이 · 손으로 그은 줄 · 글씨. 1500×2000 기준
@@ -94,6 +97,10 @@ const DAY = (() => {
   // ── 매 순간: 낮밤과 날짜가 바뀌었는지 본다 ──
   let sec = 0, turning = false;
   async function light() { turning = true; try { await UI.fade(1, KST.night() ? '저녁이 되었어요' : '아침이 밝았어요'); NIGHT.on = KST.night(); NIGHT.apply(G.zone); show(); await UI.fade(0); } finally { turning = false; } }
-  function tick(dt) { NIGHT.tick(G.zone, dt); INCIDENT.tick(dt); FEST.tick(dt); if ((sec += dt) < 1 || G.demo || !D() || G.zone.studio) return; sec = 0; if (UI.locked || G.busy || STORY.running || BOND.busy || busy || turning) return; if (KST.night() !== NIGHT.on) return void light(); if (KST.date() > D().at) { if (roll()) announce(); show(); WORK.goal(); } }
+  // 할 일이 없고 심심할 때: 하루 한 번, 달력으로 다음 날에 가 보라고 알려 준다
+  const BORED = 3 * 60; let bored = 0;
+  async function nudge() { ST.flags.심심 = D().n; save(); bored = 0; AU.sfx('ding'); if (!await UI.modal('<h2>오늘 할 일을 다 했어요!</h2><p>달력을 눌러 <b>다른 날로 날짜를 바꾸면</b> 다음 사건을 해결하러 갈 수 있어요.</p><div class="col"><button class="btn">달력 열기</button><button class="btn sub">더 놀래요</button></div>', (m, done) => m.querySelectorAll('button').forEach((b, i) => { b.onclick = () => { AU.sfx('tap'); done(i); }; if (!i) b.focus(); }))) await calendar(); }
+  function idle() { if (D().n >= CAL.last || ST.flags.심심 === D().n || pending().length || INCIDENT.live().length || WORK.carrying || NEED.riding || BOND.stroll) { bored = 0; return; } if (++bored >= BORED) nudge(); }
+  function tick(dt) { NIGHT.tick(G.zone, dt); INCIDENT.tick(dt); FEST.tick(dt); if ((sec += dt) < 1 || G.demo || !D() || G.zone.studio) return; sec = 0; if (UI.locked || G.busy || STORY.running || BOND.busy || busy || turning) return; if (KST.night() !== NIGHT.on) return void light(); if (KST.date() > D().at) { if (roll()) announce(); show(); WORK.goal(); return; } begins(); idle(); }
   return { drop, hold(v) { busy = !!v; }, begin, fix, tick, run, finish, did, claim, ready, track, draw, calendar, jump, play, pending, stuck, reach, next, prep, show, roll, paint, done: id => done(E(id)), step: id => step(E(id)), get busy() { return busy; } };
 })();

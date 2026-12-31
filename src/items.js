@@ -5,6 +5,9 @@ const START_MONEY = 10000, MIN = 60000;
    start: 초면  warn: 이 아래면 절교 직전 경고  low: 이 아래면 차가운 인사  rest: 성공한 뒤 단순한 대화만 하는 시간(초, 게임하는 동안만)  mult: 좋은 대답의 점수에 곱하는 값  again: 이야깃거리가 다시 나오는 데 걸리는 시간(분)
    quest: 퀘스트·부탁 하나  hard: 구하기 어려운 부탁  talkQuest: 대화하기 퀘스트  pal·love·fight: 큰 사건  make: 화해  unmake: 화해 실패  walk: 산책  fail: 부탁을 어김  part: 연인에서 친구로  snack: 동스청에게 간식
    대답마다의 변화(+1 / 0 / -1~-3, 다툼 사건 +4 / -5)는 talk.js에 적혀 있다 */
+// 친밀도가 빨리 오르는 때: need 중요 사건에 필요한 친구(대화 · 부탁과 사건), slow 날짜가 지났는데도 under 이하인 친구 [이 Day부터, 대화 한 번에]
+const BOOST = { need: { talk: 15, favor: 25 }, slow: { under: 50, steps: [[60, 15], [40, 12], [20, 8]] } };
+function boost(id, v, k = 'talk') { if (v <= 0) return v; const p = DAY.prep(), n = ST.day ? ST.day.n : 1, more = k === 'talk' && v > 2 ? 1 : 0; if (p && p.k === id) return Math.max(v, BOOST.need[k] + more); const s = ST.npc[id] && ST.npc[id].친밀도 <= BOOST.slow.under && BOOST.slow.steps.find(q => n >= q[0]); return s ? Math.max(v, s[1]) : v; }
 const LIKE = { start: 20, warn: 5, low: 15, rest: 2 * 60, mult: 2, again: 1, quest: 8, hard: 10, talkQuest: 4, pal: 6, love: 6, make: 4, show: 4, unmake: -2, walk: 3, fail: -4, part: -5, snack: 2 };
 const ITEMS = { // buy: 살 때 값, sell: 팔 때 값, eat: 먹을 수 있음
   carrotSeed: { name: '당근 씨앗', icon: '🌱', buy: 100 }, berrySeed: { name: '딸기 모종', icon: '🌿', buy: 300 }, pumpkinSeed: { name: '호박씨', icon: '🥜', buy: 700 },
@@ -76,7 +79,7 @@ function fixSave(s) {
   if (!s.items) { s.items = F.items; s.money = F.money; } // 돈이 생기기 전의 저장
   const it = O(s.items); s.items = {}; for (const k in ITEMS) if (I(it[k], 9999)) s.items[k] = it[k]; s.money = I(s.money, 1e12, F.money);
   s.tx = Array.isArray(s.tx) ? s.tx.filter(t => t && typeof t.n === 'string' && /^[0-9a-f]{16,40}$/.test(t.n) && Number.isInteger(t.a) && Math.abs(t.a) <= 1e7).slice(0, 200) : [];
-  s.farm = Array.from({ length: 12 }, (_, i) => { const p = Array.isArray(s.farm) && s.farm[i]; return p && CROPS[p.c] ? { c: p.c, w: T(p.w) } : null; });
+  s.farm = Array.from({ length: 12 }, (_, i) => { const p = Array.isArray(s.farm) && s.farm[i]; return p && CROPS[p.c] ? { c: p.c, w: T(p.w) } : null; }); GARDEN.fix(s);
   const q = O(s.quest); s.quest = {}; for (const d of QUESTS) if (q[d.id]) s.quest[d.id] = { n: I(q[d.id].n, 1e9), got: q[d.id].got ? 1 : 0 };
   const f = O(s.favor); s.favor = {}; for (const k in FAVORS) if (f[k]) s.favor[k] = { i: I(f[k].i, 1e6), on: f[k].on ? 1 : 0, t: T(f[k].t - 10 * MIN) ? f[k].t : 0, w: f[k].w ? 1 : 0, left: f[k].left > 0 && f[k].left <= 3600 ? f[k].left : 900 };
   const np = O(s.npc), L = (v, f) => Array.isArray(v) ? v.filter(f).slice(-8) : []; { const l = Object.keys(np).find(k => F.npc[k] && !ROMANCE.includes(k) && O(np[k]).연애); if (l && s.flags) s.flags.옛연인 = l; const g = O(s.gift); s.gift = {}; for (const k in F.npc) if (Number.isInteger(g[k]) && g[k] > 0) s.gift[k] = g[k]; const h = O(s.show); s.show = {}; for (const k in F.npc) if (Number.isInteger(h[k]) && h[k] > 0) s.show[k] = h[k]; } s.npc = {}; for (const k in F.npc) { const n = O(np[k]), w = v => Number.isFinite(v) && v > 0 && v < now + 60 * MIN ? v : 0; s.npc[k] = { 친밀도: s.b < 2 && !n.말걸기 && (n.친밀도 === 50 || n.친밀도 === undefined) && !(k === 'namjun' && O(s.flags).namjun === 2) ? LIKE.start : I(n.친밀도, 100, LIKE.start), 쉼: n.쉼 > 0 && n.쉼 <= LIKE.rest ? n.쉼 : 0, 예약: I(n.예약, 20), 차례: n.차례 ? 1 : 0, 경고: n.경고 ? 1 : 0, 말걸기: I(n.말걸기, 1e6), 실패: I(n.실패, 4), 곡: I(n.곡, 99), 다툼: n.다툼 ? 1 : 0, 서운: I(n.서운, 9), 화해: I(n.화해, 1e6), 풀: w(n.풀), 말: w(n.말), 본: L(n.본, v => I(v, 99, -1) >= 0), 사건: L(n.사건, v => ['fight', 'pal', 'love', 'ticket', 'show'].includes(v)), 연애: n.연애 && ROMANCE.includes(k) ? 1 : 0, 고백: w(n.고백), 절교: I(n.절교, 1e6) }; }

@@ -5,20 +5,22 @@
    bike: 대여 시간  rent: 대여료  ride·rideSuper: 자전거 속도  idle: 이만큼 아무것도 누르지 않으면 자리를 비운 것으로 보고 멈춤 */
 const RULE = { every: 600, limit: 300, fee: 5000, debtMax: 10000, super: 1800, walk: 2, calf: 1200, slow: 1.5, bike: 600, rent: 1000, ride: 1.5, rideSuper: 3, idle: 120 };
 const RECIPES = [{ make: 'superCarrot', n: 1, from: 'carrot', use: 10 }, { make: 'calfFeed', n: 20, from: 'carrot', use: 5 }];
-// 돈 빌리기: under원보다 적을 때만. 친밀도 구간마다 [이만큼부터, 빌려주는 돈]. free부터는 갚지 않아도 된다(친구마다 하루 한 번)
-const BORROW = { under: 1000, free: 90, give: [[90, 5000], [70, 4000], [40, 2500], [0, 1000]] };
-/* mid: 40~69일 때 친밀도 변화, low: 40 미만일 때 변화, no: 이 아래면 거절 (성격에 따라 조금씩 다르다)
+/* 돈 빌리기: 가진 돈이 under원보다 적을 때, 친구마다 따로. give: 친밀도 구간마다 [이만큼부터, 빌려주는 돈]
+   free: 이 친밀도부터는 하루에 한 번 gift원을 그냥 받을 수도 있다  few: 친밀도 40 미만인 친구는 이보다 적을 때만 부탁할 수 있다
+   days: 이 날 수 안에 갚지 않으면 친밀도가 late만큼 한 번 내려간다  hush: 그냥 이야기한다고 하면 이만큼(초) 다시 묻지 않는다 */
+const BORROW = { under: 30000, few: 1000, free: 90, gift: 5000, give: [[80, 30000], [60, 10000], [40, 5000], [0, 1000]], days: 3, late: -3, hush: 300 };
+/* low: 40 미만일 때 변화, no: 이 아래면 거절 (성격에 따라 조금씩 다르다)
    대사: ask 부탁하는 말(주인공), free 그냥 줄 때, hi 70 이상, md 40 이상, lo 40 미만인데 빌려줄 때, nope 거절, back 갚을 때, wait 아직 못 갚을 때 */
 const LEND = {
-  joohee: { mid: -2, low: -4, no: 10, ask: ['주희야, 미안한데 돈 좀 빌려줄 수 있어?'], free: '워매, 우리 사이에 뭘 빌려 달라 그려! 그냥 갖다 써. 안 갚아도 된당께!', hi: '아따, 그런 건 진작 말했어야제! 여깄어. 갚는 건 천천히 혀.', md: '음마, 나도 볼터치 사야 쓰는디… 알았어. 꼭 갚아야 혀?', lo: '우리가 벌써 돈 빌려줄 사이여? 하이고, 이번 한 번만이여.', nope: '미안헌디, 니를 아직 잘 몰라부러. 돈은 쪼까 그려.', back: '워매, 진짜로 갚아 부렀네! 니 쫌 믿음직하다잉.', wait: '돈 생기믄 줘. 나 안 쫓아댕길 텐게.' },
-  namjun: { mid: -1, low: -4, no: 15, ask: ['선배, 죄송한데 돈을 조금 빌려주실 수 있을까요?'], free: '너라면 괜찮아. 이건 빌려주는 게 아니라 그냥 주는 거야. 갚지 않아도 돼.', hi: '솔직하게 말해 줘서 고마워. 여기 있어. 여유 생기면 갚아 줘.', md: '어디에 쓸 건지는 묻지 않을게. 대신 갚겠다는 약속은 지켜 줘.', lo: '음… 돈 이야기는 조금 이르지 않을까? 그래도 급해 보이니까, 이번만이야.', nope: '미안해. 아직은 돈을 빌려줄 만큼 서로를 잘 모르는 것 같아.', back: '정확하게 갚았네. 약속을 지키는 사람이구나, 넌.', wait: '괜찮아. 약속만 잊지 않으면 돼.' },
-  eunjeun: { mid: -2, low: -4, no: 20, ask: ['은진아, 혹시 돈 좀 빌려줄 수 있어?'], free: '…가져가. 너한테는 안 받을래. 대신 다음 곡, 제일 먼저 들어 줘.', hi: '응. 마침 기타 줄 살 돈이 있었어. …줄은 천천히 갈아도 돼.', md: '…조금이라면. 한 박자 늦어도 되니까, 꼭 갚아 줘.', lo: '…갑자기 음이 틀어진 느낌이야. 이번만 빌려줄게.', nope: '…미안. 그 부탁은 아직, 박자가 안 맞아.', back: '…딱 맞는 박자에 왔네. 고마워.', wait: '…쉼표라고 생각할게. 천천히 해.' },
-  lala: { mid: -3, low: -4, no: 40, ask: ['라라야, 나 돈 좀 빌려주면 안 될까?'], free: '……됐어, 갚지 마. 네가 굶는 꼴 보기 싫어서 그래. 착각하지 말고.', hi: '하, 진짜. ……자. 떼먹으면 송아지 데려갈 거야.', md: '돈 얘기 하려고 말 건 거야? ……여기. 꼭 갚아.', lo: '……이번만이야.', nope: '싫어. 내가 왜?', back: '……진짜 갚네. 뭐, 됐어. 잘했어.', wait: '……안 잊었거든. 기다린다고 했다?' },
+  joohee: { low: -4, no: 10, ask: ['주희야, 미안한데 돈 좀 빌려줄 수 있어?'], free: '워매, 우리 사이에 뭘 빌려 달라 그려! 그냥 갖다 써. 안 갚아도 된당께!', hi: '아따, 그런 건 진작 말했어야제! 여깄어. 갚는 건 천천히 혀.', md: '음마, 나도 볼터치 사야 쓰는디… 알았어. 꼭 갚아야 혀?', lo: '우리가 벌써 돈 빌려줄 사이여? 하이고, 이번 한 번만이여.', nope: '미안헌디, 니를 아직 잘 몰라부러. 돈은 쪼까 그려.', back: '워매, 진짜로 갚아 부렀네! 니 쫌 믿음직하다잉.', wait: '돈 생기믄 줘. 나 안 쫓아댕길 텐게.' },
+  namjun: { low: -4, no: 15, ask: ['선배, 죄송한데 돈을 조금 빌려주실 수 있을까요?'], free: '너라면 괜찮아. 이건 빌려주는 게 아니라 그냥 주는 거야. 갚지 않아도 돼.', hi: '솔직하게 말해 줘서 고마워. 여기 있어. 여유 생기면 갚아 줘.', md: '어디에 쓸 건지는 묻지 않을게. 대신 갚겠다는 약속은 지켜 줘.', lo: '음… 돈 이야기는 조금 이르지 않을까? 그래도 급해 보이니까, 이번만이야.', nope: '미안해. 아직은 돈을 빌려줄 만큼 서로를 잘 모르는 것 같아.', back: '정확하게 갚았네. 약속을 지키는 사람이구나, 넌.', wait: '괜찮아. 약속만 잊지 않으면 돼.' },
+  eunjeun: { low: -4, no: 20, ask: ['은진아, 혹시 돈 좀 빌려줄 수 있어?'], free: '…가져가. 너한테는 안 받을래. 대신 다음 곡, 제일 먼저 들어 줘.', hi: '응. 마침 기타 줄 살 돈이 있었어. …줄은 천천히 갈아도 돼.', md: '…조금이라면. 한 박자 늦어도 되니까, 꼭 갚아 줘.', lo: '…갑자기 음이 틀어진 느낌이야. 이번만 빌려줄게.', nope: '…미안. 그 부탁은 아직, 박자가 안 맞아.', back: '…딱 맞는 박자에 왔네. 고마워.', wait: '…쉼표라고 생각할게. 천천히 해.' },
+  lala: { low: -4, no: 40, ask: ['라라야, 나 돈 좀 빌려주면 안 될까?'], free: '……됐어, 갚지 마. 네가 굶는 꼴 보기 싫어서 그래. 착각하지 말고.', hi: '하, 진짜. ……자. 떼먹으면 송아지 데려갈 거야.', md: '돈 얘기 하려고 말 건 거야? ……여기. 꼭 갚아.', lo: '……이번만이야.', nope: '싫어. 내가 왜?', back: '……진짜 갚네. 뭐, 됐어. 잘했어.', wait: '……안 잊었거든. 기다린다고 했다?' },
 };
 const NEED = (() => {
-  const save = () => SAVE.store(ST), tell = (t, b) => NET.toast(t, b), has = k => ST.items[k] || 0, F0 = () => ({ 당근: RULE.every, 땡: 0, 송: RULE.calf, 힘: 0, 송힘: 0, 자: 0, 빚: 0, 꾼: {}, 탕: {} }), N = () => ST.need || (ST.need = F0()), pet = () => ST.pet.name || '송아지', mm = s => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  const save = () => SAVE.store(ST), tell = (t, b) => NET.toast(t, b), has = k => ST.items[k] || 0, F0 = () => ({ 당근: RULE.every, 땡: 0, 송: RULE.calf, 힘: 0, 송힘: 0, 자: 0, 빚: 0, 꾼: {}, 꾼날: {}, 탕: {} }), N = () => ST.need || (ST.need = F0()), pet = () => ST.pet.name || '송아지', mm = s => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
   // 저장 자료 다듬기: 예전 저장에는 이 칸이 없다
-  function fix(v) { const o = F0(); if (!v || typeof v !== 'object') return o; const S = (k, m) => { if (Number.isFinite(v[k]) && v[k] >= 0) o[k] = Math.min(m, v[k]); }; S('당근', RULE.every); S('땡', RULE.limit); S('송', RULE.calf); S('힘', RULE.super); S('송힘', RULE.super); S('자', RULE.bike); S('빚', RULE.debtMax); o.빚 = Math.round(o.빚); for (const k in LEND) { const q = v.꾼 && v.꾼[k], t = v.탕 && v.탕[k]; if (Number.isInteger(q) && q > 0 && q <= 5000) o.꾼[k] = q; if (Number.isInteger(t) && t > 0) o.탕[k] = t; } return o; }
+  function fix(v) { const o = F0(); if (!v || typeof v !== 'object') return o; const S = (k, m) => { if (Number.isFinite(v[k]) && v[k] >= 0) o[k] = Math.min(m, v[k]); }; S('당근', RULE.every); S('땡', RULE.limit); S('송', RULE.calf); S('힘', RULE.super); S('송힘', RULE.super); S('자', RULE.bike); S('빚', RULE.debtMax); o.빚 = Math.round(o.빚); for (const k in LEND) { const q = v.꾼 && v.꾼[k], t = v.탕 && v.탕[k]; if (Number.isInteger(q) && q > 0 && q <= 30000) { o.꾼[k] = q; const w = v.꾼날 && v.꾼날[k]; if (Number.isInteger(w)) o.꾼날[k] = w; } if (Number.isInteger(t) && t > 0) o.탕[k] = t; } return o; }
   let riding = false, busy = false, sec = 0, kept = 0, nag = 0, seen = performance.now(), sig = ''; for (const e of ['keydown', 'pointerdown', 'pointermove', 'wheel']) addEventListener(e, () => { seen = performance.now(); }, { passive: true });
   const withCalf = () => !!calf && !!ST.flags.pet && G.agents.includes(calf), sad = () => !!ST.flags.pet && N().송 <= 0 && N().송힘 <= 0, twoLegs = () => N().송힘 > 0, strong = () => N().힘 > 0;
 
@@ -58,11 +60,14 @@ const NEED = (() => {
   // ── 돈 빌리기 (BOND.talk이 부른다). 이야기를 끝내야 하면 true ──
   async function money(n) {
     const id = n.id, W = LOVE.get(id, 'lend'), L = W ? { ...LEND[id], ask: [W.ask], free: W.give, hi: W.give, md: W.give, lo: W.give, back: W.back, wait: W.wait } : LEND[id], s = ST.npc[id], d = N(), say = (t, c) => UI.say(PEOPLE[id].name, t, c), today = ST.day ? ST.day.n : 0; if (!L || !s.말걸기) return false; const owe = d.꾼[id] || 0;
-    if (owe) { if (ST.money < owe) return false; const k = await UI.say('', `${PEOPLE[id].name}에게 빌린 ${won(owe)}을 갚을까요?`, [`${won(owe)} 갚기`, '다음에 갚기']); if (k) { await say(L.wait); return false; } if (WALLET.add(-owe)) { delete d.꾼[id]; save(); STORY.hearts(n); await say(L.back); tell(`${PEOPLE[id].name}에게 ${won(owe)}을 갚았어요.`); } return true; }
-    if (ST.money >= BORROW.under || d.탕[id] === today) return false; const k = await UI.say('', `주머니에 ${won(ST.money)}밖에 없다.`, [`${PEOPLE[id].name}에게 돈을 빌려 달라고 한다`, '그냥 이야기한다']); if (k) return false; await UI.say(ST.nick, L.ask[0]);
-    const v = s.친밀도; if (v < L.no) { d.탕[id] = today; save(); await say(L.nope); return true; } const amt = BORROW.give.find(g => v >= g[0])[1], free = v >= BORROW.free, ch = v >= 70 ? 0 : v >= 40 ? L.mid : L.low; await say(free ? L.free : v >= 70 ? L.hi : v >= 40 ? L.md : L.lo);
-    if (free) d.탕[id] = today; else d.꾼[id] = amt; WALLET.add(amt, true); if (ch) { STORY.like(id, ch); STORY.pop(n, `${ch}`, 1900, 'fx'); } save(); tell(free ? `${PEOPLE[id].name}에게 ${won(amt)}을 받았어요. 갚지 않아도 돼요.` : `${PEOPLE[id].name}에게 ${won(amt)}을 빌렸어요.${ch ? ` 친밀도 ${ch}` : ''} 다시 말을 걸면 갚을 수 있어요.`); return true;
+    if (owe) { if (ST.money < owe) return false; const k = await UI.say('', `${PEOPLE[id].name}에게 빌린 ${won(owe)}을 갚을까요?`, [`${won(owe)} 갚기`, '다음에 갚기']); if (k) { await say(L.wait); return false; } if (WALLET.add(-owe)) { delete d.꾼[id]; delete d.꾼날[id]; save(); STORY.hearts(n); await say(L.back); tell(`${PEOPLE[id].name}에게 ${won(owe)}을 갚았어요.`); } return true; }
+    const v = s.친밀도; if (ST.money >= (v >= 40 ? BORROW.under : BORROW.few) || quiet[id] > performance.now()) return false; const gift = v >= BORROW.free && d.탕[id] !== today; if (v < 40 && d.탕[id] === today) return false; const amt = BORROW.give.find(g => v >= g[0])[1];
+    const k = await UI.say('', `주머니에 ${won(ST.money)}밖에 없다.`, [...(gift ? [`${PEOPLE[id].name}에게 용돈을 부탁한다 (${won(BORROW.gift)}, 안 갚아도 됨)`] : []), `${PEOPLE[id].name}에게 돈을 빌려 달라고 한다${v >= 40 ? ` (${won(amt)}, ${BORROW.days}일 안에 갚기)` : ''}`, '그냥 이야기한다']); if (k === (gift ? 2 : 1)) { quiet[id] = performance.now() + BORROW.hush * 1000; return false; } await UI.say(ST.nick, L.ask[0]);
+    if (v < 40 && v < L.no) { d.탕[id] = today; save(); await say(L.nope); return true; } const free = gift && !k, ch = v >= 40 ? 0 : L.low, /* 40부터는 빌리는 것만으로는 내려가지 않고, 늦게 갚을 때만 내려간다 */ sum = free ? BORROW.gift : amt; await say(free ? L.free : v >= 70 ? L.hi : v >= 40 ? L.md : L.lo);
+    if (free) d.탕[id] = today; else { d.꾼[id] = amt; d.꾼날[id] = today; } WALLET.add(sum, true); if (ch) { STORY.like(id, ch); STORY.pop(n, `${ch}`, 1900, 'fx'); } save(); tell(free ? `${PEOPLE[id].name}에게 ${won(sum)}을 받았어요. 갚지 않아도 돼요.` : `${PEOPLE[id].name}에게 ${won(sum)}을 빌렸어요.${ch ? ` 친밀도 ${ch}.` : ''} Day ${today + BORROW.days}까지 다시 말을 걸어 갚아 주세요.`); return true;
   }
+  // 날이 바뀔 때마다 갚을 날을 살핀다. 꾼날이 0이면 이미 늦어서 친밀도가 내려간 돈이다
+  const quiet = {}; let dueDay = 0; function due() { const t = ST.day ? ST.day.n : 0, d = N(); if (!t || t === dueDay) return; dueDay = t; for (const id in d.꾼) { if (gone(id)) { delete d.꾼[id]; delete d.꾼날[id]; continue; } if (d.꾼날[id] === undefined) d.꾼날[id] = t; /* 예전에 빌린 돈은 오늘부터 센다 */ const w = d.꾼날[id]; if (!w) continue; const left = w + BORROW.days - t, nm = PEOPLE[id].name; if (left < 0) { d.꾼날[id] = 0; STORY.like(id, BORROW.late); tell(`${nm}에게 빌린 ${won(d.꾼[id])}을 제때 갚지 못했어요. 친밀도 ${BORROW.late}`); } else if (left <= 1) tell(`${nm}에게 빌린 ${won(d.꾼[id])}을 ${left ? '내일' : '오늘'}까지 갚아야 해요.`); } save(); }
 
   // ── 화면 왼쪽의 남은 시간 ──
   function hud(force) {
@@ -76,7 +81,7 @@ const NEED = (() => {
   }
   // ── 매 순간 ──
   function tick(dt) {
-    sec += dt; if (sec < .25) return; const d = sec; sec = 0; const n = N(), ok = !G.demo && !G.zone.studio && !UI.locked && !G.busy && !busy && !STORY.running && !BOND.busy && !DAY.busy && performance.now() - seen < RULE.idle * 1000; hud(); if (!ok) return;
+    sec += dt; if (sec < .25) return; const d = sec; sec = 0; const n = N(), ok = !G.demo && !G.zone.studio && !UI.locked && !G.busy && !busy && !STORY.running && !BOND.busy && !DAY.busy && performance.now() - seen < RULE.idle * 1000; hud(); if (!ok) return; due();
     if (n.힘 > 0 && (n.힘 = Math.max(0, n.힘 - d)) === 0) tell('슈퍼킹왕짱당근의 힘이 다 됐어요.'); if (n.자 > 0 && (n.자 = Math.max(0, n.자 - d)) === 0) { getOff(true); tell('자전거를 빌린 시간이 끝났어요.'); save(); }
     if (withCalf()) { if (n.송힘 > 0) { if ((n.송힘 = Math.max(0, n.송힘 - d)) === 0) tell(`${josa(pet(), '이', '가')} 다시 네 발로 걸어요.`); } else if (n.송 > 0 && (n.송 = Math.max(0, n.송 - d)) === 0) { AU.sfx('moo'); STORY.pop(calf, '음메… (꼬르륵)', 3600); tell(`${josa(pet(), '이', '가')} 배가 고파서 시무룩해요. 당근사료를 주세요.`); } }
     if (ST.flags.namjun === 2) { if (n.땡 > 0) { n.땡 = Math.max(0, n.땡 - d); if ((nag += d) > 60) { nag = 0; STORY.pop(player, '아 당근땡겨', 3000); } if (!n.땡) return void faint(); } else if ((n.당근 = Math.max(0, n.당근 - d)) === 0) crave(); }

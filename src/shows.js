@@ -6,15 +6,17 @@ const SHOWLIST = {
   minkyung: { min: 80, sec: 30, songs: [['공연_김민경', '스포트라이트', 114], ['공연_김민경_2', '락 온!', 115], ['공연_김민경_3', '네온 배틀', 120]], act: 'dance', t: '김민경의 단독 댄스' },
   dongs: { min: 80, sec: 30, songs: [['공연_동스청', '첫 무대', 120], ['공연_동스청_2', '봄바람 용춤', 105], ['공연_동스청_3', '푸른 여름', 125, 26.5]], act: 'dance', t: '동스청의 댄스' },
   heeju: { min: 80, sec: 30, songs: [['공연_장희주', '밤의 발라드', 81, 29.4], ['공연_장희주_2', '바닷가 보사노바', 125, 27.2], ['공연_장희주_3', '딸기 스윙', 150, 28.6]], act: 'sax', t: '장희주의 색소폰' },
+  juyeon: { min: 80, sec: 30, songs: [['공연_장주연', '딸기 담요 왈츠', 110], ['공연_장주연_2', '장난꾸러기 래그타임', 130]], act: 'piano', t: '장주연의 피아노' },
   bokyung: { min: 80, sec: 30, songs: [['공연_길보경', '눈꽃 아리아', 68], ['공연_길보경_2', '봄꽃의 아리아', 95], ['공연_길보경_3', '별을 부르는 노래', 75]], act: 'sing', t: '길보경의 성악' },
   eunjeun: { min: 80, sec: 30, songs: [['공연_고은진', '낮은 심장', 118], ['공연_고은진_2', '슬랩 본능', 100], ['공연_고은진_3', '락킹 나이트', 110]], act: 'bass', t: '고은진의 베이스' },
 };
 const SHOWS = (() => {
   // 대사: call 처음 부를 때  q 묻는 말  no 거절했을 때  open 무대에서  end 끝난 뒤  hi 다시 만났을 때
   const TALK = {
-    minkyung: { call: ['{나}, 지금 시간 있어? 아니, 있어야 돼.', '방송에서 한 번도 안 보여 준 춤이 있거든. 처음 보는 관객은 너였으면 해서.'], q: '공연장으로 가자. 딱 한 명만 초대하는 공연이야.', no: '알았어. 몸 풀고 있을 테니까 마음 바뀌면 말해.', open: ['카메라도 없고, 매니저 언니도 없고. 오늘은 너만 보고 출 거야.'], end: ['하아, 하아… 어땠어? 나 방금 진짜 재밌었어.', '심사위원 앞에서는 점수 생각만 나거든. 네 앞에서는 춤 생각만 나더라.'], hi: '왔어? 신발 끈 묶어 놨지. 뭐 할까?' },
+    minkyung: { call: ['선배, 지금 시간 있어? 아니, 있어야 돼.', '방송에서 한 번도 안 보여 준 춤이 있거든. 처음 보는 관객은 선배였으면 해서.'], q: '공연장으로 가자. 딱 한 명만 초대하는 공연이야.', no: '알았어. 몸 풀고 있을 테니까 마음 바뀌면 말해.', open: ['카메라도 없고, 매니저 언니도 없고. 오늘은 선배만 보고 출 거야.'], end: ['하아, 하아… 어땠어? 나 방금 진짜 재밌었어.', '심사위원 앞에서는 점수 생각만 나거든. 선배 앞에서는 춤 생각만 나더라.'], hi: '왔어? 신발 끈 묶어 놨지. 뭐 할까?' },
     dongs: { call: ['{나}, 나 너한테 보여 주고 싶은 거 있어.', '말은 아직 틀려. 근데 춤은 안 틀려.'], q: '공연장, 같이 갈래?', no: '괜찮아. 나 기다리는 거 잘해.', open: ['여기 앉아. 제일 좋은 자리야. …나 지금 조금 떨려.'], end: ['끝! 어땠어? 나 실수 하나 했는데, 너는 몰랐지?', '고향에서는 거울 보고 췄어. 오늘은 네가 있어서 더 좋았어.'], hi: '왔구나! 오늘은 이야기할까, 춤출까?' },
     heeju: { call: ['{나}야, 음악 좋아하지? 싫어해도 오늘부터 좋아하게 될 거야.', '부장의 특별 독주회. 입장료는 딸기 한 알인데, 단짝은 무료!'], q: '색소폰 들려줄게. 공연장으로 갈래?', no: '좋아, 쉼표도 음악이니까. 다음 마디에 다시 물어볼게.', open: ['자, 색소폰을 보여 줄게. 어디 있냐고? 기다려 봐…', '짠! 주머니에서 나왔습니다! 어떻게 들어갔는지는 부장만의 비밀이야.'], end: ['하나, 둘, 셋, 넷. 끝까지 불었다! 이번에도 악보 없이!', '주머니에 다시 넣는 건 아직 연습 중이야. …안 들어가네.'], hi: '어서 와! 주머니가 묵직한 날이야. 무슨 뜻인지 알지?' },
+    juyeon: { call: ['{나}, 나 지금 엄청 참고 있어. 뭘 참는지 물어봐 줘.', '정답은 연주! 새로 외운 곡이 있는데, 제일 먼저 놀래켜 주고 싶은 사람이 너야.'], q: '공연장으로 갈래? 이번엔 장난 아니고 진짜 연주야.', no: '그래? 그럼 조금 더 참아 볼게. 입이 근질근질… 아니, 손이!', open: ['맨 앞자리 맞지? 좋아. 거기가 피아노 숨소리까지 들리는 자리야.', '딸기 담요는 안 벗을 거야. 얘도 같이 치는 거라서.'], end: ['…끝! 중간에 한 번 윙크했는데, 봤어? 못 봤으면 한 번 더 와야 돼.', '네가 들어 주니까 손이 하나도 안 차가웠어. 신기하지?'], hi: '왔구나! 오늘은 이야기? 아니면 한 곡?' },
     bokyung: { call: ['아~ 아~. 응, 오늘 목 상태 최고야. 이런 날은 아껴 두면 안 돼.', '밴드부 보컬이 성악 하는 거 본 적 있어? 없지? 나도 남한테 보여 준 적 없어.'], q: '나 따라와. 자리까지 내가 앉혀 줄게!', no: '그래? 목캔디 하나 더 먹고 있을게!', open: ['거기, 맨 앞줄! 움직이지 말고 앉아 있어야 해.', '오늘은 가사가 없는 노래야. 까먹을 가사도 없다는 뜻이지.'], end: ['……들었어? 마지막 음이 천장까지 갔다가 돌아왔어.', '관객 얼굴 똑바로 보면서 부른 거, 진짜 오랜만이야. 고마워.'], hi: '왔어? 목은 다 풀었어. 신청곡 받습니다~' },
     eunjeun: { call: ['…오늘, 손가락이 좀 근질거려.', '너한테만 먼저 들려주고 싶은 라인이 생겼어.'], q: '…공연장, 갈래?', no: '…응. 라인은 도망 안 가.', open: ['…소리, 배로 들어 봐. 베이스는 원래 그런 거야.'], end: ['…끝. 방금 마지막 음, 네 쪽으로 보냈는데. 받았어?'], hi: '…왔네. 앰프, 켜 놨는데.' },
   };
@@ -38,12 +40,12 @@ const SHOWS = (() => {
   async function setup(id, seat, crowd) { crowd = [...crowd.filter(c => pupil(c[0])), ...EXTRA.hall([], 26).map(([k, r, i]) => [k, seatOf(r, i)]).filter(([, s]) => ![seat, ...crowd.map(c => c[1])].some(q => Math.hypot(q[0] - s[0], q[1] - s[1]) < .4)).slice(0, 12)];
     const n = await dressed(id, live.song[0]), n0 = await npcAgent(id), P = await Promise.all(crowd.map(async ([k, s]) => [await npcAgent(k), s])); AU.ready(live.song[0]); await enterZone('hall', undefined, { quiet: true }); const z = G.zone; ZOO.stage(z); if (n !== n0) hide(n0);
     for (const [a, s] of P) sitDown(a, s, z);
-    onStage(n, z); SPOT.sit(seat); if (calf && G.agents.includes(calf)) { place(calf, { x: .35, z: seat[1] + .15, yaw: Math.PI, lv: 0 }); trail.length = 0; } const at = STAGE; look.set(at.x, 1.6, at.z); return n;
+    onStage(n, z); SPOT.sit(seat); if (calf && G.agents.includes(calf)) { place(calf, { x: .35, z: seat[1] + .15, yaw: Math.PI, lv: 0 }); trail.length = 0; } const at = live.id === 'juyeon' ? JUYEON.SEAT : STAGE; look.set(at.x, 1.6, at.z); return n;
   }
   function sitDown(a, s, z) { a.home = 'hall'; a.nap = a.going = a.path = a.arrive = a.em = null; a.scripted = true; a.face = false; a.mode = 'idle'; place(a, { x: s[0], z: s[1], yaw: Math.PI, lv: 0 }); a.seat = { x: s[0], z: s[1], yaw: Math.PI, h: s[3] }; a.crowd = 1 + Math.random() * 5; FRIEND.add(a, z); }
   // 마침 공연장에 있던 친구들도 객석에 앉아서 같이 본다
   function seatRest(z) { for (const a of G.npcs) if (!a.perf && !a.crowd && a !== live.n && pupil(a.id)) { const s = [[1, 9], [1, 4], [1, 6], [2, 8], [2, 5], [2, 10]].map(q => seatOf(...q)).find(s => !G.agents.some(b => b !== a && Math.hypot(b.x - s[0], b.z - s[1]) < .4)); if (s) sitDown(a, s, z); } }
-  function onStage(n, z) { n.home = 'hall'; n.seat = n.nap = n.path = n.going = null; n.mode = 'idle'; n.scripted = true; n.home = 'hall'; n.em = null; n.face = false; n.look = 0; place(n, STAGE); FRIEND.add(n, z); dress(n); n.rig.root.traverse(o => { if (o.isMesh && o.userData.cs) o.castShadow = true; }); }
+  function onStage(n, z) { n.home = 'hall'; n.seat = n.nap = n.path = n.going = null; n.mode = 'idle'; n.scripted = true; n.home = 'hall'; n.em = null; n.face = false; n.look = 0; place(n, n.id === 'juyeon' ? JUYEON.SEAT : STAGE); if (n.id === 'juyeon') n.acc = n.pno = null; FRIEND.add(n, z); dress(n); n.rig.root.traverse(o => { if (o.isMesh && o.userData.cs) o.castShadow = true; }); }
   // 춤에 맞는 무대 옷을 입은 사람 (없으면 평소 모습)
   async function dressed(id, song) { const w = MOVES.wear(song), k = '@' + w; if (!w) return npcAgent(id); if (!G.rigs[k]) { await warmAvatar(NPC_LOOK[w]); G.rigs[k] = mkAgent(makeAvatar(NPC_LOOK[w]), .3, animHuman, id); } return G.rigs[k]; }
   function hide(n) { n.rig.root.removeFromParent(); for (const l of [G.npcs, G.agents]) if (l.includes(n)) l.splice(l.indexOf(n), 1); } // 평소 모습은 잠깐 자리를 비운다
@@ -82,7 +84,7 @@ const SHOWS = (() => {
   }
   function pose(a, dt) {
     const J = a.rig.J; if (a.crowd) { a.rig.look = 0; const t = a.rig.t + a.crowd; if (a.rig.X && a.rig.X.book) a.rig.X.book.root.visible = false; FRIEND.gear.only(a); FRIEND.gear.sitLegs(a, a.seat ? a.seat.h : .5); clap > 0 ? hands(a, t) : GRIP.lap(a); J.head.rotation.set(-.1 + Math.sin(t * 1.9) * .03, a.seat ? clamp(Math.atan2(a.x, 5) * -1, -.5, .5) : 0, Math.sin(t * 1.3) * .05); J.torso.rotation.z = Math.sin(t * 1.3) * .025; return; }
-    if (a === player && clap > 0 && a.seat) return void hands(a, a.rig.t); const p = a.perf; if (!p) return; const K = p.K, len = K[K.length - 1].t;
+    if (a === player && clap > 0 && a.seat) return void hands(a, a.rig.t); const p = a.perf; if (!p) return; if (p.k === 'piano') return void JUYEON.show(a, p, dt); const K = p.K, len = K[K.length - 1].t;
     if (p.pull) p.pull = Math.min(1, p.pull + dt * 1.1); if (p.k === 'sax' && !p.pull) return; if (p.on) p.t += dt; let t = p.on ? Math.min(p.t, len) : p.k === 'sing' ? 0 : p.k === 'dance' ? 0 : (p.idle = ((p.idle || 0) + dt * .25) % .7); const w = p.k === 'dance' && !p.on ? 0 : p.w = Math.min(1, (p.w || 0) + dt * 2.2);
     if (p.bow) { p.bow += dt; const q = sstep(.3, .9, p.bow) * (1 - sstep(1.5, 2.2, p.bow)); DANCE.at(a, K, Math.min(t, p.t0 = p.t0 || t), p.k === 'dance' || p.k === 'sing' ? 1 - sstep(0, .5, p.bow) : 1); J.torso.rotation.x += q * .55; J.head.rotation.x += q * .3; } else if (w) DANCE.at(a, K, t, w, p.k === 'dance' && !K.own ? 60 / 137 : p.b);
     if (p.k === 'bass' && a.gear && a.gear.bass && a.gear.bass.userData.cb) { const c = a.gear.bass.userData.cb; c.updateMatrix(); GRIP.playBass(a, c, t, p.w); }
@@ -93,9 +95,11 @@ const SHOWS = (() => {
   // ── 공연을 보는 화면 ──
   const SHOTS = [[0, [2.5, 2.05, 2.3], [2.1, 1.9, 1.5], [.55, 1.55, -5]], [5.5, [-1.5, 1.95, -1], [1, 1.95, -.8], [0, 1.68, -6.2]], [11.5, [1.7, 2.2, -3], [1.1, 2.05, -2.9], [0, 1.85, -6.2]], [14.5, [-1.6, 1.5, -1.7], [-2, 1.5, -1.9], [-3.4, 1.2, -5.8]], [18, [1.6, 1.5, -1.7], [2, 1.5, -1.9], [3.4, 1.2, -5.8]], [21.5, [.2, 2.2, -4.6], [.5, 2.05, -4.3], [1.5, 1.05, -1.6]], [24.5, [0, 3.1, 3.4], [0, 2.7, 1.6], [0, 1.9, -6.2]]],
     // 새 춤: 발끝과 바닥 동작까지 보이게 낮고 넓게 잡고, 동물은 짧게 보여 준다
-    SHOTS2 = [[0, [2.2, 2.1, 1.9], [1.8, 1.95, .9], [.4, 1.6, -5.4]], [5, [-1.3, 1.75, -1.5], [.6, 1.7, -1.4], [0, 1.5, -6.2]], [10.5, [1.5, 1.55, -2.1], [.4, 1.6, -2], [0, 1.4, -6.2]], [15, [-1.6, 1.5, -1.7], [-2, 1.5, -1.9], [-3.4, 1.2, -5.8]], [16.8, [1.6, 1.5, -1.7], [2, 1.5, -1.9], [3.4, 1.2, -5.8]], [18.6, [-.9, 1.6, -1.8], [.9, 1.75, -1.7], [0, 1.5, -6.2]], [24, [0, 2.6, 2.2], [0, 2, -.6], [0, 1.6, -6.2]]], _a = V3(), _b = V3();
+    SHOTS2 = [[0, [2.2, 2.1, 1.9], [1.8, 1.95, .9], [.4, 1.6, -5.4]], [5, [-1.3, 1.75, -1.5], [.6, 1.7, -1.4], [0, 1.5, -6.2]], [10.5, [1.5, 1.55, -2.1], [.4, 1.6, -2], [0, 1.4, -6.2]], [15, [-1.6, 1.5, -1.7], [-2, 1.5, -1.9], [-3.4, 1.2, -5.8]], [16.8, [1.6, 1.5, -1.7], [2, 1.5, -1.9], [3.4, 1.2, -5.8]], [18.6, [-.9, 1.6, -1.8], [.9, 1.75, -1.7], [0, 1.5, -6.2]], [24, [0, 2.6, 2.2], [0, 2, -.6], [0, 1.6, -6.2]]],
+    // 피아노: 건반 쪽과 얼굴 쪽을 번갈아 보여 준다
+    SHOTS3 = [[0, [-1.6, 2.5, .6], [-3.4, 2.2, -.8], [-6.3, 1.5, -4.95]], [6, [-4.7, 1.95, -2.7], [-5.6, 1.85, -2.9], [-6.6, 1.55, -4.95]], [12, [-7.5, 2.2, -3.7], [-7.35, 2.1, -3.9], [-6.2, 1.5, -5]], [17, [-5.5, 2.6, -2.35], [-5.75, 2.55, -2.5], [-6.5, 1.68, -4.95]], [23, [-5.2, 1.9, -2.6], [-2.2, 2.6, .4], [-6.4, 1.5, -4.95]]], _a = V3(), _b = V3();
   function cam_(asp) {
-    const L = live; if (!L || !L.seat || !L.n || G.zone !== L.z) return false; if (cam.view && cam.view.enabled) cam.clearViewOffset(); let s, u; if (L.shot) { s = [0, ...L.shot]; u = .5; } else if (L.cut === 'talk') { s = [0, [.9, 1.95, -2.2], [.8, 1.95, -2.35], [0, 1.72, -6.2]]; u = .5 + Math.sin(U.time.value * .4) * .5; } else { const Z = L.n.perf && L.n.perf.K.own ? SHOTS2 : SHOTS; let i = Z.length - 1; while (i && Z[i][0] > L.t) i--; s = Z[i]; u = sstep(0, 1, (L.t - s[0]) / ((Z[i + 1] ? Z[i + 1][0] : L.sec || 30) - s[0])); }
+    const L = live; if (!L || !L.seat || !L.n || G.zone !== L.z) return false; if (cam.view && cam.view.enabled) cam.clearViewOffset(); let s, u; if (L.shot) { s = [0, ...L.shot]; u = .5; } else if (L.cut === 'talk') { s = L.id === 'juyeon' ? [0, [-4.9, 1.85, -3.1], [-5, 1.85, -3.2], [-6.75, 1.62, -4.95]] : [0, [.9, 1.95, -2.2], [.8, 1.95, -2.35], [0, 1.72, -6.2]]; u = .5 + Math.sin(U.time.value * .4) * .5; } else { const Z = L.id === 'juyeon' ? SHOTS3 : L.n.perf && L.n.perf.K.own ? SHOTS2 : SHOTS; let i = Z.length - 1; while (i && Z[i][0] > L.t) i--; s = Z[i]; u = sstep(0, 1, (L.t - s[0]) / ((Z[i + 1] ? Z[i + 1][0] : L.sec || 30) - s[0])); }
     _a.set(...s[1]).lerp(_b.set(...s[2]), u); _b.set(...s[3]); if (L.id === 'dongs' && !L.shot && L.cut !== 'talk' && Math.abs(s[3][0]) < 1) { _b.y += .14; _a.sub(_b).multiplyScalar(1.17).add(_b); _a.y += .22; } /* 키가 커서 조금 물러난다 */ if (asp < 1.2) { const k = Math.min(1.7, 1.2 / asp); _a.sub(_b).multiplyScalar(k).add(_b); _a.y += (k - 1) * 1.3; } /* 세로 화면: 물러나는 만큼 올라가서 앞사람 머리를 피한다 */ cam.position.copy(_a); cam.lookAt(_b); U.focus.value.set(0, 1.6, -6.2); U.fade.value = 0; return true;
   }
   // ── 장소에 맞는 음악 ──
@@ -106,7 +110,7 @@ const SHOWS = (() => {
   function dancing() { let b = null, d = 9; for (const a of [player, ...[...NET.players.values()].filter(q => q.here && q.a).map(q => q.a)]) if (a && a.em && DANCE.has(a.em.k)) { const e = a === player ? 0 : Math.hypot(a.x - player.x, a.z - player.z); if (e < d) { d = e; b = a; } } return b && { a: b, k: b.em.k, v: 1 - d / 9 }; }
   function tick(dt) {
     if (clap > 0) clap -= dt; const L = live; if (L && L.n) { if (!L.guest && G.zone === L.z) seatRest(L.z); if (L.guest) { L.t += dt; if (L.t > L.sec || G.zone !== L.z) guestEnd(); } else if (L.cut === 'show') { L.t += dt; if (L.t >= L.sec && L.end) L.end(); } if (L.song) ZOO.beat(L.guest || L.cut === 'show' ? L.t : U.time.value * .5, 60 / L.song[2] * (L.song[2] > 130 ? 2 : 1)); }
-    if (!live) { const m = dancing(); if (m) { if (!dance || dance.a !== m.a || dance.k !== m.k) AU.hush(); AU.show(`춤_${m.k + 1}`, m.v, .12); if (dance && dance.a === m.a && m.a.em.t < dance.t - 1) AU.again(`춤_${m.k + 1}`); dance = { ...m, t: m.a.em.t }; } else if (dance) { dance = null; AU.hush(); } }
+    if (!live) { const m = dancing() || JUYEON.sound(); if (m) { const N = m.n || `춤_${m.k + 1}`, mt = m.n ? m.t : m.a.em.t; if (!dance || dance.a !== m.a || dance.k !== m.k) AU.hush(); AU.show(N, m.v, m.low ?? .12); if (dance && dance.a === m.a && mt < dance.t - 1) AU.again(N); dance = { ...m, t: mt }; } else if (dance) { dance = null; AU.hush(); } }
     if ((sec += dt) < .3) return; const d = sec; sec = 0; const s = song(); if (s === want) { held += d; if (held > 1.2) AU.bgm(s); } else { want = s; held = 0; } // 잠깐 스친 곳에서는 바꾸지 않는다
   }
   // ── Day 25 고은진 콘서트 ──

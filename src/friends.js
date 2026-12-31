@@ -3,7 +3,7 @@
    at   : 있을 수 있는 곳 [구역, x, z]. 20분마다 이 가운데 하나로 옮겨 간다   (같은 곳을 두 번 적으면 그곳에 더 자주 있다)
    날짜와 장소는 여기만 고치면 된다 */
 const CAST_PLAN = {
-  junha: { day: 1, at: [['main', -7, -1.3]] },
+  junha: { day: 1, at: [['main', -7, -1.3], ['main', -7, -1.3], ['garden', -3.4, 1.4]] }, // 셋에 한 번은 정원 벤치에서 뜨개질한다
   minkyung: { day: 2, odd: 2, at: [['campus', -36, 6], ['hall', 3, 2], ['gym', 4, 3]] },
   gyuwon: { day: 2, at: [['campus', 3, 14], ['garden', 3, 3], ['campus', 34, 6]] },
   chaemin: { day: 3, at: [['gym', -3, 2], ['campus', 21, 17], ['campus', 12, 6]] },
@@ -12,12 +12,13 @@ const CAST_PLAN = {
   bokyung: { day: 5, at: [['campus', -44, 6], ['campus', 3, 13], ['hall', 5, 4], ['campus', -34, 8], ['garden', -4, 3], ['campus', 12, 2]] },
   gayoung: { day: 5, at: [['museum', -8, 3], ['garden', 6, 4], ['campus', -20, 10]] },
   gwakdol: { day: 6, at: [['shed', 3, 1.4], ['dorm', 6, 2.4], ['campus', -47, 6]] },
+  juyeon: { day: 4, at: [['hall', -7.2, -3.4], ['campus', -34, 9], ['hall', -7.2, -3.4], ['campus', 6, 12], ['garden', -3, 5], ['hall', -7.2, -3.4], ['campus', -12, 8]] },
   dongs: { day: 10, at: [['campus', -8, 26], ['gym', 6, 4], ['hall', 0, 4]] },
 };
 const FRIEND_SLOT = 20 * MIN, NAP = { wait: [70, 200], stay: [35, 80] }, READ = { sit: [45, 80], walk: [18, 34] }; // 초: 가영이 깨어 있는 시간과 자는 시간, 예은이 앉아 읽는 시간과 걷는 시간
 const PRESENT = { // 이야기하다가 받는 선물.  chance: 좋은 대답을 했을 때의 확률   once: 하루 한 번   list: [나올 비율, 물건(돈은 'money'), 개수]
   junha: { chance: .4, say: ['아, 잠깐. 이걸 주려고 했는데 깜빡할 뻔했구나.', '착한 학생에게는 상을 줘야지. 받으렴.', '비밀이다? 다른 학생들에게는 말하지 말렴.'], list: [[4, 'money', 1000], [2, 'money', 2000], [2, 'apple', 3], [2, 'strawberry', 3], [2, 'berrySeed', 2], [1.2, 'superCarrot', 1], [1.2, 'adSkip', 1]] },
-  minkyung: { chance: 1, once: 1, say: ['맞다, 이거! 대기실에서 네 생각 나서 챙겨 왔어.', '간식 먹자! 스태프 언니들 몰래 가져온 거야.', '손 내밀어 봐. 짠! 오늘의 간식이야.'], list: [[3, 'strawberry', 3], [3, 'apple', 3], [3, 'carrot', 3]] },
+  minkyung: { chance: 1, once: 1, say: ['맞다, 이거! 대기실에서 선배 생각 나서 챙겨 왔어.', '간식 먹자! 스태프 언니들 몰래 가져온 거야.', '손 내밀어 봐. 짠! 오늘의 간식이야.'], list: [[3, 'strawberry', 3], [3, 'apple', 3], [3, 'carrot', 3]] },
 };
 
 // ── 동물 친구들 (문규원을 따라다닌다): 고양이 · 아기 오리 · 강아지 · 토끼 ──
@@ -50,8 +51,8 @@ function makeAnimal(kind, bare) { if (ZOO.has(kind)) return ZOO.make(kind); // �
 const FRIEND = (() => {
   const day = () => ST.day ? ST.day.n : 1, rnd2 = ([a, b]) => a + Math.random() * (b - a), IDS = Object.keys(CAST_PLAN), tell = t => NET.toast(t), M = () => MATS();
   const known = id => gone(id) ? false : !CAST_PLAN[id] ? !!PEOPLE[id] && !PEOPLE[id].event : day() >= CAST_PLAN[id].day, here = id => id === 'namjun' ? ST.flags.namjun === 2 : id === 'junha' && ST.tale && ST.tale.roof ? false : known(id) && (!CAST_PLAN[id] || !CAST_PLAN[id].odd || (day() - CAST_PLAN[id].day) % CAST_PLAN[id].odd === 0);
-  const slot = () => Math.floor((Date.now() + KST.shift) / FRIEND_SLOT) % 9973, where = id => { const P = CAST_PLAN[id]; if (!P || !here(id)) return null; const m = MSG.where(id); if (m) return m; return P.at[Math.floor(hash2(slot() + day() * 3, IDS.indexOf(id) * 11 + 5) * P.at.length) % P.at.length]; };
-  const spotText = id => { if (!here(id)) return id === 'minkyung' ? '오늘은 촬영이 있어서 학교에 없어요' : ''; const w = where(id); return w ? `지금은 ${id === 'junha' ? '본관 2층 교장실' : w[0] === 'campus' ? '학교 마당' : PLACE(w[0])}에 있어요` : ''; };
+  const slot = () => Math.floor((Date.now() + KST.shift) / FRIEND_SLOT) % 9973, where = id => { const P = CAST_PLAN[id]; if (!P || !here(id)) return null; if (MSG.trip(id)) return null; const m = MSG.where(id); if (m) return m; if (id === 'junha' && (day() < 4 || INCIDENT.live().some(x => INCIDENT.step(x).at === 'junha'))) return P.at[0]; /* 처음 며칠과 교장실에 부탁받은 날은 교장실에 있다 */ return P.at[Math.floor(hash2(slot() + day() * 3, IDS.indexOf(id) * 11 + 5) * P.at.length) % P.at.length]; };
+  const spotText = id => { if (!here(id)) return id === 'minkyung' ? '오늘은 촬영이 있어서 학교에 없어요' : ''; const w = where(id); return w ? `지금은 ${id === 'junha' ? w[0] === 'garden' ? '온실 정원 벤치' : '본관 2층 교장실' : w[0] === 'campus' ? '학교 마당' : PLACE(w[0])}에 있어요` : ''; };
   // ── 물건 (손과 몸에 붙인다) ──
   const prop = (n, key, at, fn) => { n.props = n.props || {}; if (n.props[key]) return n.props[key]; const g = new THREE.Group(), b = new Batch(M()); fn(b); b.build(g); g.children.forEach(m => m.castShadow = true); if (at === 'foreR' && n.rig.dim) g.position.y = .27 - n.rig.dim.hand; n.rig.J[at] ? n.rig.J[at].add(g) : n.rig.root.add(g); return n.props[key] = g; }, only = (n, ...ks) => { for (const k in n.props || {}) n.props[k].visible = ks.includes(k); };
   const PROP = {
@@ -68,11 +69,11 @@ const FRIEND = (() => {
   const arms = (n, x, f, zl, zr = zl) => { const J = n.rig.J; J.armL.rotation.set(x, 0, zl); J.armR.rotation.set(x, 0, -zr); J.foreL.rotation.x = J.foreR.rotation.x = f; };
   const _v = V3(), _w = V3(); function hold(n, g, dy = 0, dz = 0) { const J = n.rig.J, T = J.torso; T.updateWorldMatrix(true, true); const hl = n.rig.dim ? n.rig.dim.hand : .27; _v.set(0, -hl, 0); J.foreL.localToWorld(_v); _w.set(0, -hl, 0); J.foreR.localToWorld(_w); T.worldToLocal(_v.add(_w).multiplyScalar(.5)); g.position.set(_v.x, _v.y + dy, _v.z + dz); } // 두 손 사이에 물건을 놓는다
   function pose(n, dt) {
-    const J = n.rig.J; if (!J || !J.armL) return; const s = n.seat, t = n.rig.t; if (s && s.life) return LIFE.pose(n, dt); if (n.props && !CAST_PLAN[n.id]) only(n); if (!CAST_PLAN[n.id]) return;
+    const J = n.rig.J; if (!J || !J.armL) return; const s = n.seat, t = n.rig.t; if (n.props && n.props.news) n.props.news.visible = false; if (THEFT.reads(n)) return THEFT.read(n, t); if (s && s.life) return LIFE.pose(n, dt); if (n.props && !CAST_PLAN[n.id]) only(n); if (!CAST_PLAN[n.id]) return; if (n.id === 'juyeon') return JUYEON.pose(n, dt);
     if (n.nap) { const h = n.rig, w = sstep(0, .5, n.nap.t) * (1 - sstep(n.nap.end - .6, n.nap.end, n.nap.t)), br = Math.sin(t * 1.5); PROP.pillow(n); only(n, 'pillow'); n.props.pillow.position.set(.03, .1, -.64); n.props.pillow.rotation.y = HP * .8; n.props.pillow.scale.setScalar(1.35); n.props.pillow.visible = w > .3; h.body.rotation.set(-HP * w, 0, 0); h.body.position.set(0, .13 * w, .72 * w); for (const [k, g] of [['L', 1], ['R', -1]]) { J['arm' + k].rotation.set(0, 0, g * (.16 + .75 * w)); J['fore' + k].rotation.x = -.1; J['leg' + k].rotation.set(0, 0, g * .16 * w); J['shin' + k].rotation.x = 0; J['foot' + k].rotation.x = .25 * w; } J.torso.scale.set(1, 1 + br * .006, 1 + br * .035); J.torso.rotation.set(0, 0, 0); J.head.rotation.set(.22 * w, Math.sin(t * .3) * .12, .1 * w); if (w > .5) h.blink = -.05; return; }
-    if (n.id === 'junha' && s) { sitLegs(n, .53, .05); if (act === 'guitar') { GRIP.playGuitar(n, t); only(n, 'guitar', 'pick'); J.head.rotation.x = .16 + Math.sin(t * 3.5) * .05; J.head.rotation.z = Math.sin(t * 1.75) * .07; J.footR.rotation.x = Math.max(0, Math.sin(t * 7)) * -.22; }
+    if (n.id === 'junha' && !(s && s.act)) only(n); /* 시상식·면접·공연처럼 따로 서거나 앉은 자리에서는 기타·게임기·뜨개를 치운다 */ if (n.id === 'junha' && s && s.act) { sitLegs(n, s.h, .05); if (act === 'guitar') { GRIP.playGuitar(n, t); only(n, 'guitar', 'pick'); J.head.rotation.x = .16 + Math.sin(t * 3.5) * .05; J.head.rotation.z = Math.sin(t * 1.75) * .07; J.footR.rotation.x = Math.max(0, Math.sin(t * 7)) * -.22; }
       if (act === 'game') { GRIP.playGame(n, t); J.torso.rotation.z = Math.sin(t * 1.3) * .05; J.head.rotation.x = .24; only(n, 'game'); }
-      if (act === 'knit') { GRIP.knit(n, t); GRIP.yarn(n, .33, .09, .5, t); J.head.rotation.x = .3; only(n, 'knit', 'needR', 'needL', 'yarn'); }
+      if (act === 'knit') { GRIP.knit(n, t); const B = n.lv === 0, p = B ? [.34, .555, .06] : [.33, .09, .5], k = B ? 'threadB' : 'thread'; /* 정원에서는 벤치 위에, 교장실에서는 바닥에 실타래가 있다 */ GRIP.yarn(n, ...p, t); GRIP.thread(n, k, ...p); J.head.rotation.x = .3; only(n, 'knit', 'needR', 'needL', 'yarn', k); }
       J.head.rotation.y = n.rig.look; return; }
     if (n.id === 'yeeun') { if (n.rig.X && n.rig.X.book) n.rig.X.book.root.visible = !s && !n.mood; if (s) { sitLegs(n, s.h, .04); GRIP.book(n, t); only(n, 'book'); J.head.rotation.x = (n.talk ? .05 : .32) + Math.sin(t * .6) * .03; } else { only(n); if (n.rig.X && n.rig.X.book && n.rig.X.book.root.visible) PALM.curl(n.rig, 'L', .42, .7); } return; }
     if (n.id === 'gayoung') PALM.curl(n.rig, 'R', .85, .8);
@@ -88,8 +89,8 @@ const FRIEND = (() => {
   const freeSpot = (z, lv, x, y, r = .6) => { const N = z.navs[lv] || z.navs[0]; let b = null, bd = 1e9; for (const p of N.reach) { const d = Math.hypot(p[0] - x, p[1] - y); if (d < bd && N.sdf(p[0], p[1]) > r && !z.triggers.some(t => t.auto && Math.hypot(t.x - p[0], t.z - p[1]) < 1.6)) { bd = d; b = p; } } return b || [x, y]; };
   function add(n, z) { if (G.npcs.includes(n)) return; z.scene.add(n.rig.root); G.npcs.push(n); if (!G.agents.includes(n)) G.agents.push(n); label(n); }
   function stand(id, n, z, w) {
-    if (n.home !== z.id) { n.home = z.id; n.seat = n.nap = null; n.scripted = false; n.max = 1.3; n.path = null; n.mode = 'idle'; n.wait = 1 + Math.random() * 4; n.act = 8 + Math.random() * 8; const lv = id === 'junha' ? 1 : 0; if (id === 'junha') place(n, { x: w[1], z: w[2], lv, yaw: -HP }); else { const [x, y] = freeSpot(z, lv, w[1], w[2], id === 'gyuwon' ? .95 : .6); place(n, { x, z: y, lv, yaw: Math.random() * TAU }); } n.read = 0; }
-    if (id === 'junha') { act = ['guitar', 'game', 'knit'][Math.floor(Math.random() * 3)]; n.seat = { x: w[1] + .06, z: w[2], yaw: -HP * .72 }; }
+    if (n.home !== z.id) { n.home = z.id; n.seat = n.nap = null; n.scripted = false; n.max = 1.3; n.path = null; n.mode = 'idle'; n.wait = 1 + Math.random() * 4; n.act = 8 + Math.random() * 8; const lv = id === 'junha' && w[0] === 'main' ? 1 : 0; if (id === 'junha') place(n, { x: w[1], z: w[2], lv, yaw: -HP }); else { const [x, y] = freeSpot(z, lv, w[1], w[2], id === 'gyuwon' ? .95 : .6); place(n, { x, z: y, lv, yaw: Math.random() * TAU }); } n.read = 0; if (id === 'juyeon') JUYEON.arrive(n, z); }
+    if (id === 'junha') { if (z.id === 'garden') { act = 'knit'; const y = HP * .8; n.seat = { x: -3.4 + Math.sin(y) * .06, z: 1.4 + Math.cos(y) * .06, yaw: y, h: .5, act: 1 }; } else { act = ['guitar', 'game', 'knit'][Math.floor(Math.random() * 3)]; n.seat = { x: -6.94, z: -1.3, yaw: -HP * .72, h: .53, act: 1 }; } }
     add(n, z); if (id === 'gyuwon') bringPals(n, z); if (id === 'gwakdol') dropPaper(n, z);
   }
   function join(z) { if (pals) { pals.l.forEach(a => a.root.removeFromParent()); pals = null; } if (papers) { papers.removeFromParent(); papers = null; } if (G.demo || z.studio || z.id === 'town') return; for (const id of IDS) { const w = where(id); if (!w || w[0] !== z.id) continue; if (G.rigs[id]) stand(id, G.rigs[id], z, w); else npcAgent(id).then(n => { if (G.zone === z && !G.npcs.includes(n)) stand(id, n, z, w); }); } } // 처음 보는 사람은 만들어지는 대로 나타난다 (문이 늦게 열리지 않게)
@@ -120,7 +121,7 @@ const FRIEND = (() => {
   let last = 0, sec = 0;
   function tick(dt) {
     if (!G.zone || G.zone.studio || G.demo) return; if (pals && pals.z === G.zone) palTick(dt); napTick(dt);
-    for (const n of G.npcs) { if (n.id === 'yeeun') yeeun(n, dt); if (n.id === 'gwakdol' && n.mode === 'idle' && !n.slow) { n.slow = 1; n.wait += 14; } if (n.id === 'gwakdol' && n.mode === 'walk') n.slow = 0; if ((n.id === 'dongs' || n.id === 'minkyung' || n.id === 'chaemin') && n.mode === 'idle' && !n.talk && !n.scripted) { if ((n.act -= dt) < 0) { n.act = 22 + Math.random() * 25; const k = n.id === 'chaemin' ? 3 : 4; n.wait = Math.max(n.wait, EMOTES[k][2] + .3); POSE.play(n, k); } } }
+    for (const n of G.npcs) { if (n.id === 'yeeun') yeeun(n, dt); if (n.id === 'juyeon') JUYEON.tick(n, dt); if (n.id === 'gwakdol' && n.mode === 'idle' && !n.slow) { n.slow = 1; n.wait += 14; } if (n.id === 'gwakdol' && n.mode === 'walk') n.slow = 0; if ((n.id === 'dongs' || n.id === 'minkyung' || n.id === 'chaemin') && n.mode === 'idle' && !n.talk && !n.scripted) { if ((n.act -= dt) < 0) { n.act = 22 + Math.random() * 25; const k = n.id === 'chaemin' ? 3 : 4; n.wait = Math.max(n.wait, EMOTES[k][2] + .3); POSE.play(n, k); } } }
     // 1초마다: 먼 사람의 그림자는 그리지 않고(느린 그래픽에서도 부드럽게), 날짜가 바뀌면 새로 온 사람을 알린다
     if ((sec += dt) < 1) return; sec = 0; const d = day(); for (const n of G.npcs) { const on = Math.hypot(n.x - player.x, n.z - player.z) < 16; if (n.shade !== on) { n.shade = on; n.rig.root.traverse(o => { if (o.isMesh && (o.castShadow || o.userData.cs)) { o.userData.cs = 1; o.castShadow = on; } }); } } if (last && d > last) { const l = IDS.filter(k => CAST_PLAN[k].day > last && CAST_PLAN[k].day <= d); if (l.length) tell(`새로운 얼굴이 보여요: ${l.map(k => PEOPLE[k].name).join(', ')}`); if (!UI.locked && !G.busy) join2(); warm(); WORK.goal(); } last = d;
   }
@@ -128,7 +129,7 @@ const FRIEND = (() => {
   let warming = false; async function warm() { if (warming) return; warming = true; for (const id of IDS) if (here(id) && !G.rigs[id]) { try { await warmAvatar(NPC_LOOK[id]); } catch (e) { } } warming = false; } // 오늘 있는 사람의 모양을 뒤에서 미리 빚어 둔다
   // ── 말 걸기 앞뒤 ──
   let snore = 0; async function before(n) { if (!n.nap) return false; const L = TALK.gayoung.asleep; await UI.say(PEOPLE.gayoung.name, BOND.fill(L[snore++ % L.length])); await UI.say('', '깊이 잠들었다. 깨우지 말고 그냥 두자.'); return true; }
-  async function after(n, up) { const P = PRESENT[n.id]; if (!P || up <= 0 || Math.random() > P.chance) return; ST.gift = ST.gift || {}; if (P.once && ST.gift[n.id] === day()) return; ST.gift[n.id] = day(); let r = Math.random() * P.list.reduce((s, x) => s + x[0], 0), g = P.list[0]; for (const x of P.list) if ((r -= x[0]) <= 0) { g = x; break; }
+  async function after(n, up) { const P = PRESENT[n.id]; if (!P || ST.npc[n.id].말걸기 < 2 /* 처음 만난 날에는 주지 않는다 */ || up <= 0 || Math.random() > P.chance) return; ST.gift = ST.gift || {}; if (P.once && ST.gift[n.id] === day()) return; ST.gift[n.id] = day(); let r = Math.random() * P.list.reduce((s, x) => s + x[0], 0), g = P.list[0]; for (const x of P.list) if ((r -= x[0]) <= 0) { g = x; break; }
     await UI.say(PEOPLE[n.id].name, BOND.fill(pick(P.say))); if (g[1] === 'money') { WALLET.add(g[2]); tell(`${PEOPLE[n.id].name}에게 ${won(g[2])}을 받았어요.`); } else { WORK.give(g[1], g[2], 1); tell(`${PEOPLE[n.id].name}에게 ${ITEMS[g[1]].icon} ${ITEMS[g[1]].name} ${g[2]}개를 받았어요.`); } SAVE.store(ST); }
   // 테스트 메뉴: 아무나 곁으로 부른다 (사건 때만 나오는 기자 · 경찰 · 김준순도)
   async function call(id) { const z = G.zone, n = await npcAgent(id); if (G.zone !== z || z.studio) return; const [x, y] = freeSpot(z, player.lv, player.x + 1.1, player.z + .5, .4); n.home = z.id; n.seat = n.nap = null; n.scripted = !!PEOPLE[id].event; place(n, { x, z: y, lv: player.lv, yaw: 0 }); n.mode = 'idle'; n.wait = 12; add(n, z); if (id === 'gyuwon' && !pals) while (!pals) bringPals(n, z); }
