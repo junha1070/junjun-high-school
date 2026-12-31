@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>HUNDRED DAYS</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#2e1a1c}iframe{position:fixed;border:0;display:block;transform-origin:0 0}</style>
+</head>
+<body>
+<script>
+// 인스타 앱 안에서 연 게임: 인스타는 폰을 눕혀도 화면이 세로로 고정되므로, 게임을 액자(iframe)에 담아 옆으로 돌려 띄운다.
+// 액자 안은 진짜 가로 화면이라 게임의 배치와 터치는 고치지 않아도 그대로 맞는다. (이 화면으로 보내는 곳: src/index.html 맨 위)
+const f = document.createElement('iframe'), V = window.visualViewport; f.title = 'HUNDRED DAYS'; f.allow = "autoplay; clipboard-write; fullscreen 'none'";
+let tall = true;
+const typing = () => { try { const a = f.contentDocument.activeElement; return !!a && /^(INPUT|TEXTAREA)$/.test(a.tagName); } catch (e) { return false; } };
+function fit() {
+  const w = innerWidth, h = Math.min(innerHeight, V ? V.height * V.scale : innerHeight), y = V ? V.offsetTop : 0; if (!typing()) tall = innerHeight > innerWidth; // 키보드가 올라와 화면이 낮아져도 방향은 그대로 둔다
+  const W = tall ? Math.max(h, w + 1) : w, H = tall ? w : h; // 게임이 보는 너비와 높이
+  Object.assign(f.style, { width: W + 'px', height: H + 'px', left: (tall ? w : 0) + 'px', top: y + 'px', transform: tall ? 'rotate(90deg)' : 'none' }); // 폰 윗부분이 왼쪽
+}
+fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300)); if (V) { V.addEventListener('resize', fit); V.addEventListener('scroll', fit); }
+addEventListener('scroll', () => scrollTo(0, 0)); document.addEventListener('gesturestart', e => e.preventDefault());
+f.onload = () => { f.contentWindow.addEventListener('focusout', () => setTimeout(fit, 250)); fit(); f.focus(); };
+f.src = '../' + location.search + location.hash; document.body.append(f);
+</script>
+</body>
+</html>

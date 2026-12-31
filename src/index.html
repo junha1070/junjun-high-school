@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>/* 인스타 앱 안에서 열렸으면 옆으로 돌려 띄우는 화면으로 간다 (src/insta.html) */ if (window === top && /Instagram/i.test(navigator.userAgent) && location.port !== '5080') location.replace('src/insta.html' + location.search + location.hash);</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HUNDRED DAYS</title>
 <link rel="icon" type="image/png" href="%FAVICON%">

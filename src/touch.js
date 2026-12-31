@@ -24,7 +24,7 @@ const TOUCH = (() => {
   cv.addEventListener('pointerdown', e => { if (!on || e.pointerType !== 'touch') return; F.set(e.pointerId, [e.clientX, e.clientY]); if (F.size === 2) { d0 = gap(); z0 = zoomT; } });
   cv.addEventListener('pointermove', e => { if (!F.has(e.pointerId)) return; F.set(e.pointerId, [e.clientX, e.clientY]); if (F.size !== 2 || !G.zone || G.zone.studio || UI.locked) return; const c = G.zone.cam; zoomT = clamp(z0 * d0 / gap(), c.min, c.max); });
   for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => F.delete(e.pointerId));
-  async function wide() { try { const D = document.documentElement; if (!document.fullscreenElement && D.requestFullscreen) await D.requestFullscreen({ navigationUI: 'hide' }); if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (e) { } } // 안 되는 폰(아이폰)에서는 눕혀 달라는 안내가 나온다
+  async function wide() { if (window !== top) return; /* 인스타용 화면이 이미 가로로 돌려 놓았다 */ try { const D = document.documentElement; if (!document.fullscreenElement && D.requestFullscreen) await D.requestFullscreen({ navigationUI: 'hide' }); if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (e) { } } // 안 되는 폰(아이폰)에서는 눕혀 달라는 안내가 나온다
   function set(v) { on = v; body.classList.toggle('touch', v); if (v) { if (!pad) build(); wide(); clearInterval(timer); timer = setInterval(show, 120); show(); } else { clearInterval(timer); if (pad) { pad.stop(); pad.hidden = $('acts').hidden = true; } } }
   return { set, wide, get on() { return on; } };
 })();
