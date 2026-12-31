@@ -18,7 +18,7 @@ const LEND = {
   lala: { low: -4, no: 40, ask: ['라라야, 나 돈 좀 빌려주면 안 될까?'], free: '……됐어, 갚지 마. 네가 굶는 꼴 보기 싫어서 그래. 착각하지 말고.', hi: '하, 진짜. ……자. 떼먹으면 송아지 데려갈 거야.', md: '돈 얘기 하려고 말 건 거야? ……여기. 꼭 갚아.', lo: '……이번만이야.', nope: '싫어. 내가 왜?', back: '……진짜 갚네. 뭐, 됐어. 잘했어.', wait: '……안 잊었거든. 기다린다고 했다?' },
 };
 const NEED = (() => {
-  const save = () => SAVE.store(ST), tell = (t, b) => NET.toast(t, b), has = k => ST.items[k] || 0, F0 = () => ({ 당근: RULE.every, 땡: 0, 송: RULE.calf, 힘: 0, 송힘: 0, 자: 0, 빚: 0, 꾼: {}, 꾼날: {}, 탕: {} }), N = () => ST.need || (ST.need = F0()), pet = () => ST.pet.name || '송아지', mm = s => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  const save = () => SAVE.store(ST), tell = (t, b) => NET.toast(t, b), has = k => ST.items[k] || 0, F0 = () => ({ 당근: RULE.every, 땡: 0, 송: RULE.calf, 힘: 0, 송힘: 0, 자: 0, 빚: 0, 꾼: {}, 꾼날: {}, 탕: {} }), N = () => ST.need || (ST.need = F0()), pet = () => PETS.name() || '송아지', mm = s => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
   // 저장 자료 다듬기: 예전 저장에는 이 칸이 없다
   function fix(v) { const o = F0(); if (!v || typeof v !== 'object') return o; const S = (k, m) => { if (Number.isFinite(v[k]) && v[k] >= 0) o[k] = Math.min(m, v[k]); }; S('당근', RULE.every); S('땡', RULE.limit); S('송', RULE.calf); S('힘', RULE.super); S('송힘', RULE.super); S('자', RULE.bike); S('빚', RULE.debtMax); o.빚 = Math.round(o.빚); for (const k in LEND) { const q = v.꾼 && v.꾼[k], t = v.탕 && v.탕[k]; if (Number.isInteger(q) && q > 0 && q <= 30000) { o.꾼[k] = q; const w = v.꾼날 && v.꾼날[k]; if (Number.isInteger(w)) o.꾼날[k] = w; } if (Number.isInteger(t) && t > 0) o.탕[k] = t; } return o; }
   let riding = false, busy = false, sec = 0, kept = 0, nag = 0, seen = performance.now(), sig = ''; for (const e of ['keydown', 'pointerdown', 'pointermove', 'wheel']) addEventListener(e, () => { seen = performance.now(); }, { passive: true });
@@ -30,7 +30,7 @@ const NEED = (() => {
   function ate(k) { const n = N(); if (k === 'superCarrot') { n.힘 = RULE.super; STORY.pop(player, '힘이 솟는다!', 2600); tell('슈퍼킹왕짱당근의 힘! 30분 동안 걷는 속도가 2배예요.'); AU.sfx('ding'); } if (n.땡 > 0) { n.땡 = 0; n.당근 = RULE.every; if (k === 'carrot') STORY.pop(player, '이 맛이야!', 2400); } save(); hud(true); }
   async function faint() {
     busy = true; const n = N(); n.땡 = 0; n.당근 = RULE.every; save(); try {
-      WORK.close(); NET.close(); getOff(true); AU.sfx('beat'); await UI.say(ST.nick, '당근… 당근이… 눈앞이 캄캄해진다…'); await go('main', 'nurse'); if (calf && G.agents.includes(calf)) AU.sfx('moo'); await UI.say('보건 선생님', '정신이 드니? 당근을 못 먹어서 쓰러졌더구나. 이제 괜찮아.');
+      WORK.close(); NET.close(); getOff(true); AU.sfx('beat'); await UI.say(ST.nick, '당근… 당근이… 눈앞이 캄캄해진다…'); await go('main', 'nurse'); if (calf && G.agents.includes(calf)) PETS.sfx(); await UI.say('보건 선생님', '정신이 드니? 당근을 못 먹어서 쓰러졌더구나. 이제 괜찮아.');
       const free = !ST.flags.보건; ST.flags.보건 = 1; if (free) { save(); await UI.say('보건 선생님', `처음이니까 이용비는 받지 않을게. 다음부터는 ${won(RULE.fee)}이야.`); await UI.say('보건 선생님', '10분마다 당근이 당기면 5분 안에 하나 먹으렴. 텃밭에 씨앗을 심고 물을 주면 2분 만에 자란단다.'); }
       const pay = free ? 0 : Math.min(ST.money, RULE.fee), rest = free ? 0 : RULE.fee - pay; if (pay) WALLET.add(-pay); n.빚 = Math.min(RULE.debtMax, n.빚 + rest); save();
       if (!free) await UI.say('보건 선생님', !rest ? `보건실 이용비는 ${won(RULE.fee)}이야. 앞으로는 당근을 꼭 챙겨 다니렴.` : pay ? `이용비는 ${won(RULE.fee)}인데, ${won(pay)}만 받을게. 나머지는 외상으로 적어 둘 테니 돈을 벌면 갚으렴.` : `이용비 ${won(RULE.fee)}은 외상으로 적어 둘게. 돈을 벌면 갚으렴.`);
@@ -42,7 +42,7 @@ const NEED = (() => {
   function payDebt() { const n = N(), d = Math.min(ST.money, n.빚); if (d > 0 && WALLET.add(-d)) { n.빚 -= d; save(); tell(n.빚 ? `외상 ${won(d)}을 갚았어요. 남은 외상 ${won(n.빚)}` : '외상을 모두 갚았어요!'); hud(true); } }
 
   // ── 송아지 ──
-  function calfAte(k) { const n = N(), was = sad(); n.송 = RULE.calf; if (k === 'superCarrot') { n.송힘 = RULE.super; STORY.pop(calf, '음메에에!!', 2600); tell(`${josa(pet(), '이', '가')} 갑자기 두 발로 걸어요! 30분 동안 사료가 필요 없어요.`); } else if (was) tell(`${josa(pet(), '이', '가')} 다시 기운을 차렸어요.`); save(); hud(true); }
+  function calfAte(k) { const n = N(), was = sad(); n.송 = RULE.calf; if (k === 'superCarrot') { n.송힘 = RULE.super; STORY.pop(calf, ST.pet.k ? PETS.cry() + '!' : '음메에에!!', 2600); tell(`${josa(pet(), '이', '가')} ${ST.pet.k ? '신이 나서 통통 뛰어다녀요!' : '갑자기 두 발로 걸어요!'} 30분 동안 사료가 필요 없어요.`); } else if (was) tell(`${josa(pet(), '이', '가')} 다시 기운을 차렸어요.`); save(); hud(true); }
 
   // ── 만들기 ──
   function craft(r, times = 1) { const need = r.use * times; if (has(r.from) < need) return tell(`${ITEMS[r.from].name}이 ${need - has(r.from)}개 더 필요해요.`); WORK.give(r.from, -need); WORK.give(r.make, r.n * times); AU.sfx('ding'); }
@@ -73,7 +73,7 @@ const NEED = (() => {
   function hud(force) {
     const box = $('needs'), n = N(), on = !!G.zone && !G.zone.studio && !G.demo && !!ST.nick, L = []; if (on) {
       if (n.땡 > 0) L.push(['now', `당근 타임 ${mm(n.땡)}`, snack() ? '당근 먹기' : '당근 구하기', snack() ? feedMe : () => tell('당근자판기에서 300원에 사거나, 텃밭에 씨앗을 심어 보세요. 돈이 없으면 사과를 따서 팔거나 친구에게 빌릴 수 있어요.')]);
-      if (sad()) L.push(['now', `${josa(pet(), '이', '가')} 배고파요`, has('calfFeed') ? '사료 주기' : '사료 구하기', () => has('calfFeed') ? WORK.feed('calfFeed') : tell('가방의 만들기에서 당근 5개로 사료 20개를 만들거나, 당근자판기에서 살 수 있어요.')]);
+      if (sad()) L.push(['now', `${josa(pet(), '이', '가')} 배고파요`, has('calfFeed') ? '사료 주기' : '사료 구하기', () => has('calfFeed') ? WORK.feed('calfFeed') : tell('가방의 만들기에서 당근 5개로 사료 20개를 만들거나, 상점에서 살 수 있어요.')]);
       if (n.자 > 0) L.push(['', `자전거 ${mm(n.자)}`, outside() ? riding ? '내리기' : '타기' : '', () => riding ? getOff() : ride()]); if (n.힘 > 0) L.push(['', `슈퍼당근 힘 ${mm(n.힘)}`]); if (n.송힘 > 0) L.push(['', `두 발 ${pet()} ${mm(n.송힘)}`]); if (n.빚 > 0) L.push(['', `보건실 외상 ${won(n.빚)}`]); }
     const s = L.map(l => l[0] + l[1].replace(/\d+:\d\d/, '') + (l[2] || '')).join('|'); if (s !== sig || force) { sig = s; box.textContent = ''; for (const [c, t, b, f] of L) { const e = document.createElement('div'); e.className = 'need ' + c; const q = document.createElement('span'); q.textContent = t; e.append(q); if (b) { const w = document.createElement('button'); w.className = 'mini'; w.textContent = b; w.onclick = () => { if (UI.locked || G.busy) return; AU.sfx('tap'); f(); w.blur(); }; e.append(w); } box.append(e); } } else L.forEach((l, i) => { box.children[i].firstChild.textContent = l[1]; });
     const g = $('goal'), low = innerWidth <= 1080 && on ? $('top').getBoundingClientRect().bottom + 8 : 0; g.style.top = low ? low + 'px' : ''; const side = innerWidth <= 720 && low ? low + 'px' : ''; for (const k of ['toasts', 'pan', 'soc']) $(k).style.top = side; // 좁은 화면에서는 위쪽 단추가 몇 줄이든 그 아래에 놓는다
@@ -83,7 +83,7 @@ const NEED = (() => {
   function tick(dt) {
     sec += dt; if (sec < .25) return; const d = sec; sec = 0; const n = N(), ok = !G.demo && !G.zone.studio && !UI.locked && !G.busy && !busy && !STORY.running && !BOND.busy && !DAY.busy && performance.now() - seen < RULE.idle * 1000; hud(); if (!ok) return; due();
     if (n.힘 > 0 && (n.힘 = Math.max(0, n.힘 - d)) === 0) tell('슈퍼킹왕짱당근의 힘이 다 됐어요.'); if (n.자 > 0 && (n.자 = Math.max(0, n.자 - d)) === 0) { getOff(true); tell('자전거를 빌린 시간이 끝났어요.'); save(); }
-    if (withCalf()) { if (n.송힘 > 0) { if ((n.송힘 = Math.max(0, n.송힘 - d)) === 0) tell(`${josa(pet(), '이', '가')} 다시 네 발로 걸어요.`); } else if (n.송 > 0 && (n.송 = Math.max(0, n.송 - d)) === 0) { AU.sfx('moo'); STORY.pop(calf, '음메… (꼬르륵)', 3600); tell(`${josa(pet(), '이', '가')} 배가 고파서 시무룩해요. 당근사료를 주세요.`); } }
+    if (withCalf()) { if (n.송힘 > 0) { if ((n.송힘 = Math.max(0, n.송힘 - d)) === 0) tell(`${josa(pet(), '이', '가')} ${ST.pet.k ? '이제 얌전히 걸어요.' : '다시 네 발로 걸어요.'}`); } else if (n.송 > 0 && (n.송 = Math.max(0, n.송 - d)) === 0) { PETS.sfx(); STORY.pop(calf, ST.pet.k ? '(꼬르륵…)' : '음메… (꼬르륵)', 3600); tell(`${josa(pet(), '이', '가')} 배가 고파서 시무룩해요. 당근사료를 주세요.`); } }
     if (ST.flags.namjun === 2) { if (n.땡 > 0) { n.땡 = Math.max(0, n.땡 - d); if ((nag += d) > 60) { nag = 0; STORY.pop(player, '아 당근땡겨', 3000); } if (!n.땡) return void faint(); } else if ((n.당근 = Math.max(0, n.당근 - d)) === 0) crave(); }
     if ((kept += d) > 5) { kept = 0; save(); }
   }
@@ -91,7 +91,7 @@ const NEED = (() => {
   // ── 움직임: 자전거 타기 · 두 발로 걷는 송아지 · 시무룩한 송아지 (걷기 동작 위에 덧씌운다) ──
   let L1 = .28, L2 = .3; const acos = v => Math.acos(clamp(v, -1, 1)); let lastBike = 0;
   function pose(a, dt) {
-    const J = a.rig.J; if (!J) return; if (J.armL) return human(a, J, dt); if (J.fl) return cow(a, J, dt, a === calf ? (twoLegs() ? 4 : 0) + (sad() ? 8 : 0) : a.fl || 0);
+    const J = a.rig.J; if (!J) return; if (J.armL) return human(a, J, dt); if (J.fl) { const f = a === calf ? (twoLegs() ? 4 : 0) + (sad() ? 8 : 0) : a.fl || 0; if (!a.rig.pet) cow(a, J, dt, f); return PETS.pose(a, f); }
   }
   function human(a, J, dt) {
     const on = a === player ? riding : !!((a.fl || 0) & 2), h = a.rig; if (!on) { if (a.bike) { a.bike.g.removeFromParent(); a.bike = null; h.body.position.z = 0; J.legL.rotation.z = J.legR.rotation.z = 0; } return; } if (!a.bike) a.bike = makeBike(); const B = a.bike, k = h.cfg && h.cfg.scale || 1; if (B.g.parent !== h.root) { h.root.add(B.g); B.g.scale.setScalar(k); }

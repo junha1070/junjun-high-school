@@ -28,7 +28,7 @@ class FigGeo {
 // 눈 자리 [가운데에서, 높이, 반너비, 반높이] (눈금 좌표). 감은 눈을 만들 때 쓴다
 const FIGEYE = { joohee: [36, 152, 25, 21], namjun: [42, 151, 25, 21], lala: [36, 154, 26, 20], junha: [36, 153, 23, 16], minkyung: [37, 151, 24, 17], gyuwon: [36, 151, 23, 18], chaemin: [35, 152, 23, 16], yeeun: [35, 152, 21, 14], heeju: [30, 153, 21, 15], bokyung: [35, 152, 23, 18], gayoung: [38, 155, 23, 12], gwakdol: [31, 156, 17, 15], dongs: [28, 160, 18, 12], reporter: [28, 159, 17, 12], police: [33, 149, 20, 14] };
 const FIGK = 1.62 / (FIGY - 183), figy = y => (FIGY - y) * FIGK, FIGIMG = {}, FIGMEM = {};
-const isHero = l => typeof HERO !== 'undefined' && Object.keys(DEFAULT_LOOK).every(k => (l[k] ?? 0) === DEFAULT_LOOK[k]);
+const isHero = l => typeof HERO !== 'undefined' && !l.suit && !l.mask && Object.keys(DEFAULT_LOOK).every(k => (l[k] ?? 0) === DEFAULT_LOOK[k]);
 const figOf = l => l.fig && FIG[l.fig] ? l.fig : isHero({ ...DEFAULT_LOOK, ...l }) ? 'hero' : null;
 // 그림을 미리 푼다 (그 사람이 필요할 때만)
 // 고은진 볼의 별과 선글라스 다리: 시트를 얼굴에 두를 때 옆쪽이 잘려서, 얼굴 곡면에 맞춰 다시 그린다. 숫자는 얼굴 그림(eunjeun.webp)의 좌표

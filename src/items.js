@@ -11,14 +11,18 @@ function boost(id, v, k = 'talk') { if (v <= 0) return v; const p = DAY.prep(), 
 const LIKE = { start: 20, warn: 5, low: 15, rest: 2 * 60, mult: 2, again: 1, quest: 8, hard: 10, talkQuest: 4, pal: 6, love: 6, make: 4, show: 4, unmake: -2, walk: 3, fail: -4, part: -5, snack: 2 };
 const ITEMS = { // buy: 살 때 값, sell: 팔 때 값, eat: 먹을 수 있음
   carrotSeed: { name: '당근 씨앗', icon: '🌱', buy: 100 }, berrySeed: { name: '딸기 모종', icon: '🌿', buy: 300 }, pumpkinSeed: { name: '호박씨', icon: '🥜', buy: 700 },
+  // shop: 상점에서만 파는 씨앗의 값
+  tomatoSeed: { name: '토마토 모종', icon: '🌿', shop: 500 }, cornSeed: { name: '옥수수 씨앗', icon: '🌱', shop: 900 }, sunSeed: { name: '해바라기씨', icon: '🥜', shop: 1500 }, melonSeed: { name: '수박씨', icon: '🥜', shop: 3000 }, rainbowSeed: { name: '무지개 당근 씨앗', icon: '🌱', shop: 5000 },
   carrot: { name: '당근', icon: '🥕', buy: 300, sell: 150, eat: 1, desc: '당근 타임에 먹어요' }, // 사는 값이 파는 값의 두 배라 되팔아도 남지 않는다
-  superCarrot: { name: '슈퍼킹왕짱당근', icon: '👑', buy: 3500, eat: 1, desc: '30분 동안 걷는 속도 2배. 송아지는 두 발로 걸어요' }, calfFeed: { name: '당근사료', icon: '🍪', buy: 100, feed: 1, desc: '송아지에게 20분마다 하나씩' }, // 둘 다 되팔 수 없다
+  superCarrot: { name: '슈퍼킹왕짱당근', icon: '👑', buy: 3500, eat: 1, desc: '30분 동안 걷는 속도 2배. 송아지는 두 발로 걸어요' }, calfFeed: { name: '당근사료', icon: '🍪', shop: 100, feed: 1, desc: '송아지에게 20분마다 하나씩' }, // 둘 다 되팔 수 없다
   strawberry: { name: '딸기', icon: '🍓', sell: 180, eat: 1 }, pumpkin: { name: '호박', icon: '🎃', sell: 2400 },
+  tomato: { name: '토마토', icon: '🍅', sell: 330 }, corn: { name: '옥수수', icon: '🌽', sell: 600 }, sunflower: { name: '해바라기', icon: '🌻', sell: 3000 }, melon: { name: '수박', icon: '🍉', sell: 6500 }, rainbow: { name: '무지개 당근', icon: '🌈', sell: 6000 },
   apple: { name: '사과', icon: '🍎', sell: 120, eat: 1 }, acorn: { name: '도토리', icon: '🌰', sell: 80 }, clover: { name: '네잎클로버', icon: '🍀', sell: 600 },
   adSkip: { name: '광고 건너뛰기 쿠폰', icon: '🎟️', desc: '달력에서 광고 없이 날짜를 넘어가요' },
 };
 const CROPS = { // time: 물을 준 뒤 다 자랄 때까지, n: 거두는 개수
   carrot: { name: '당근', seed: 'carrotSeed', time: 2 * MIN, n: 2 }, strawberry: { name: '딸기', seed: 'berrySeed', time: 5 * MIN, n: 4 }, pumpkin: { name: '호박', seed: 'pumpkinSeed', time: 12 * MIN, n: 1 },
+  tomato: { name: '토마토', seed: 'tomatoSeed', time: 4 * MIN, n: 3 }, corn: { name: '옥수수', seed: 'cornSeed', time: 7 * MIN, n: 3 }, sunflower: { name: '해바라기', seed: 'sunSeed', time: 10 * MIN, n: 1 }, melon: { name: '수박', seed: 'melonSeed', time: 22 * MIN, n: 1 }, rainbow: { name: '무지개 당근', seed: 'rainbowSeed', time: 40 * MIN, n: 2 }, // 이름(영어)은 11자까지: 친구 밭에 심을 때 서버가 12자까지만 받는다
 };
 // need: [한 일, 대상('*'는 아무거나), 횟수]  after: 먼저 끝내야 하는 퀘스트
 const QUESTS = [
@@ -78,7 +82,7 @@ function fixSave(s) {
   const F = freshState(), I = (v, m, d = 0) => Number.isInteger(v) && v >= 0 && v <= m ? v : d, O = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, now = Date.now(), T = v => Number.isFinite(v) && v > 0 && v <= now + MIN ? v : 0;
   if (!s.items) { s.items = F.items; s.money = F.money; } // 돈이 생기기 전의 저장
   const it = O(s.items); s.items = {}; for (const k in ITEMS) if (I(it[k], 9999)) s.items[k] = it[k]; s.money = I(s.money, 1e12, F.money);
-  s.tx = Array.isArray(s.tx) ? s.tx.filter(t => t && typeof t.n === 'string' && /^[0-9a-f]{16,40}$/.test(t.n) && Number.isInteger(t.a) && Math.abs(t.a) <= 1e7).slice(0, 200) : [];
+  s.shop = SHOP.fix(s.shop); PETS.fix(s); s.tx = Array.isArray(s.tx) ? s.tx.filter(t => t && typeof t.n === 'string' && /^[0-9a-f]{16,40}$/.test(t.n) && Number.isInteger(t.a) && Math.abs(t.a) <= 1e7).slice(0, 200) : [];
   s.farm = Array.from({ length: 12 }, (_, i) => { const p = Array.isArray(s.farm) && s.farm[i]; return p && CROPS[p.c] ? { c: p.c, w: T(p.w) } : null; }); GARDEN.fix(s);
   const q = O(s.quest); s.quest = {}; for (const d of QUESTS) if (q[d.id]) s.quest[d.id] = { n: I(q[d.id].n, 1e9), got: q[d.id].got ? 1 : 0 };
   const f = O(s.favor); s.favor = {}; for (const k in FAVORS) if (f[k]) s.favor[k] = { i: I(f[k].i, 1e6), on: f[k].on ? 1 : 0, t: T(f[k].t - 10 * MIN) ? f[k].t : 0, w: f[k].w ? 1 : 0, left: f[k].left > 0 && f[k].left <= 3600 ? f[k].left : 900 };
